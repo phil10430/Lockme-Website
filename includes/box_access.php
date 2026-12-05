@@ -13,7 +13,7 @@ function getBoxContext(PDO $pdo, string $username): ?array
     $ctx = [
         'me'       => $me,
         'isRemote' => false,
-        'state'    => $me,                    // Zeile für app_logged_in / app_active / pro_version
+        'state'    => $me,
         'boxName'  => (int)$me['box_id_con'],
         'boxRow'   => [],
     ];
@@ -21,11 +21,13 @@ function getBoxContext(PDO $pdo, string $username): ?array
     // Remote-Prüfung, wenn eigene Box fehlt ODER User selbst kein Pro hat
     if ($ctx['boxName'] <= 0 || $me['pro_version'] != "1") {
         $stmt = $pdo->prepare(
-            "SELECT box_id, granted_by
-               FROM box_permissions
-              WHERE user_id = :uid
-                AND (revoked_at IS NULL OR revoked_at > NOW())
-              ORDER BY created_at DESC
+            "SELECT bp.box_id, bp.granted_by
+               FROM box_permissions bp
+               JOIN users o ON o.id = bp.granted_by
+              WHERE bp.user_id = :uid
+                AND (bp.revoked_at IS NULL OR bp.revoked_at > NOW())
+              ORDER BY (o.box_id_con = bp.box_id) DESC,
+                       bp.created_at DESC
               LIMIT 1"
         );
         $stmt->execute([':uid' => $me['id']]);

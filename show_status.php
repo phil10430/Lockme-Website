@@ -4,73 +4,30 @@ session_start();
 include __DIR__ . '/templates/open_dialog.php';
 include __DIR__ . '/templates/lock_dialog.php';
 include __DIR__ . '/templates/lock_dialog_random_time.php';
+require_once __DIR__ . '/includes/box_access.php';
 
 // DEBUG -> coomment out autorefresh in header.php
 define('DEBUG_WEBSITE', false);
 
-$username = $_SESSION["username"];
+$ctx = getBoxContext($pdo, $_SESSION["username"]);
+if (!$ctx) { http_response_code(403); exit; }
 
-// --- Eingeloggten User laden ---
-$stmt = $pdo->prepare("SELECT * FROM users WHERE username = :username");
-$stmt->execute([':username' => $username]);
-$me = $stmt->fetch(PDO::FETCH_ASSOC);
-
-// --- Eingeloggten User laden ---
-$stmt = $pdo->prepare("SELECT * FROM users WHERE username = :username");
-$stmt->execute([':username' => $username]);
-$me = $stmt->fetch(PDO::FETCH_ASSOC);
-
-$isRemote = false;
-$stateRow = $me;
-$boxName  = (int)$me['box_id_con'];
-
-// Remote-Prüfung, wenn der User selbst keine gültige Box hat ODER kein Pro ist
-if ($boxName <= 0 || $me['pro_version'] != "1") {
-    $stmt = $pdo->prepare(
-        "SELECT box_id, granted_by
-           FROM box_permissions
-          WHERE user_id = :uid
-            AND (revoked_at IS NULL OR revoked_at > NOW())
-          ORDER BY created_at DESC
-          LIMIT 1"
-    );
-    $stmt->execute([':uid' => $me['id']]);
-    $perm = $stmt->fetch(PDO::FETCH_ASSOC);
-
-    if ($perm) {
-        $stmt = $pdo->prepare("SELECT * FROM users WHERE id = :id");
-        $stmt->execute([':id' => $perm['granted_by']]);
-        $owner = $stmt->fetch(PDO::FETCH_ASSOC);
-
-        if ($owner) {
-            $isRemote = true;
-            $stateRow = $owner;
-            $boxName  = ((int)$owner['box_id_con'] === (int)$perm['box_id']) ? (int)$perm['box_id'] : 0;
-        }
-    }
-}
+$me       = $ctx['me'];
+$isRemote = $ctx['isRemote'];
+$stateRow = $ctx['state'];
+$boxName  = $ctx['boxName'];
+$box      = $ctx['boxRow'];
 
 $appLoggedIn = $stateRow['app_logged_in'];
 $appActive   = $stateRow['app_active'];
 $proVersion  = $stateRow['pro_version'];   // Pro-Status des Besitzers zählt
 
-// --- Box-Daten ---
-$lockStatus = $protectionLevelTimer = $protectionLevelPassword = 0;
-$openTime = $lockedSince = $timeLeft = '';
-
-if (!empty($boxName)) {
-    $stmt = $pdo->prepare("SELECT * FROM box_data_actual WHERE box_id = :box_id");
-    $stmt->execute([':box_id' => $boxName]);
-    $row = $stmt->fetch(PDO::FETCH_ASSOC);
-    if ($row) {
-        $lockStatus              = $row['lock_status'];
-        $protectionLevelTimer    = $row['protection_level_timer'];
-        $protectionLevelPassword = $row['protection_level_password'];
-        $openTime                = $row['open_time'];
-        $lockedSince             = $row['locked_since'];
-        $timeLeft                = $row['time_left'];
-    }
-}
+$lockStatus              = $box['lock_status']               ?? 0;
+$protectionLevelTimer    = $box['protection_level_timer']    ?? 0;
+$protectionLevelPassword = $box['protection_level_password'] ?? 0;
+$openTime                = $box['open_time']    ?? '';
+$lockedSince             = $box['locked_since'] ?? '';
+$timeLeft                = $box['time_left']    ?? '';
 
 if (DEBUG_WEBSITE) {
     $lockStatus = 0;
