@@ -1,11 +1,13 @@
 <?php
 require_once __DIR__ . '/profile_fields.php';
+require_once __DIR__ . '/profile_interest_icons.php';
 require_once __DIR__ . '/profile_stats.php';
 
-/** About me, tag groups (interests, languages), lock stats and badges. All output is escaped. */
+/** About me and multiselect tag groups for profile views. All output is escaped. */
 function profileRenderExtras(array $row, array $stats): string
 {
     $e = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
+    $interestIcons = profileInterestIconPaths();
     $h = '';
     $tagGroups = [];
 
@@ -17,8 +19,21 @@ function profileRenderExtras(array $row, array $stats): string
         if ($def['type'] !== 'multiselect') continue;
         $labels = profileValueList($key, $row[$key] ?? null);
         if (!$labels) continue;
-        $block = '<div class="pv-tags-block"><span class="pv-tags-title">' . $e($def['label']) . '</span><div class="pv-tags">';
-        foreach ($labels as $l) $block .= '<span class="pv-tag">' . $e($l) . '</span>';
+        $blockClass = $key === 'interests' ? ' pv-tags-block-interests' : '';
+        $block = '<div class="pv-tags-block' . $blockClass . '"><span class="pv-tags-title">' . $e($def['label']) . '</span><div class="pv-tags">';
+        if ($key === 'interests') {
+            $selected = array_fill_keys(explode(',', (string)($row[$key] ?? '')), true);
+            foreach ($def['options'] as $optionKey => $label) {
+                if (!isset($selected[$optionKey])) continue;
+                $icon = $interestIcons[$optionKey] ?? '';
+                $iconMarkup = $icon === ''
+                    ? ''
+                    : '<svg class="pv-tag-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . $icon . '</svg>';
+                $block .= '<span class="pv-tag">' . $iconMarkup . $e($label) . '</span>';
+            }
+        } else {
+            foreach ($labels as $label) $block .= '<span class="pv-tag">' . $e($label) . '</span>';
+        }
         $tagGroups[] = $block . '</div></div>';
     }
 

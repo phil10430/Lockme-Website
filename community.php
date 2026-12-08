@@ -307,7 +307,6 @@ foreach ($members as $uid => $m) {
         'name'     => (string) $m['username'],
         'pro'      => (string) ($m['pro_version'] ?? '0') === '1',
         'avatar'   => (string) ($m['avatar_path'] ?? ''),
-        'age'      => profileAge($m['birth_date'] ?? null),
         'headline' => trim((string) ($m['headline'] ?? '')),
         'facts'    => profileBuildFacts($m),
         'extra'    => profileRenderExtras($m, []),
@@ -519,7 +518,6 @@ if (!empty($_SESSION['id'])) {
                             $headline = trim((string) ($member['headline'] ?? ''));
                             $role = (string) ($member['profile_role'] ?? '');
                             $roleLabel = profileOptionLabel('profile_role', $role);
-                            $age = profileAge($member['birth_date'] ?? null);
                             $isPro = (string) ($member['pro_version'] ?? '0') === '1';
                         ?>
                         <button
@@ -564,7 +562,7 @@ if (!empty($_SESSION['id'])) {
                             <?php endif; ?>
 
                             <span class="community-tile-info">
-                                <span class="community-tile-name"><?= htmlspecialchars($lockeeName, ENT_QUOTES, 'UTF-8') ?><?php if ($age !== null): ?><span class="community-tile-age">, <?= (int) $age ?></span><?php endif; ?></span>
+                                <span class="community-tile-name"><?= htmlspecialchars($lockeeName, ENT_QUOTES, 'UTF-8') ?></span>
                                 <?php if ($headline !== ''): ?>
                                     <span class="community-tile-headline"><?= htmlspecialchars($headline, ENT_QUOTES, 'UTF-8') ?></span>
                                 <?php endif; ?>
@@ -750,7 +748,7 @@ const COMMUNITY_MEMBERS = <?= json_encode($dialogData, JSON_HEX_TAG | JSON_HEX_A
         av.appendChild(avatar(m.avatar, 'xl'));
 
         const nameEl = document.getElementById('mdName');
-        nameEl.textContent = m.name + (m.age ? ', ' + m.age : '');
+        nameEl.textContent = m.name;
         if (m.pro) {
             const pro = el('span', 'md-pro', 'PRO');
             pro.title = 'Pro member';

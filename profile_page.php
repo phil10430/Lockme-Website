@@ -27,9 +27,21 @@ $registeredBoxes = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         <div class="settings-hero">
             <div class="profile-hero-avatar">
-                <?php if (!empty($user['avatar_path'])): ?>
-                    <img src="<?= htmlspecialchars($user['avatar_path'], ENT_QUOTES) ?>" alt="Profile avatar" class="box-list-avatar" style="width:72px;height:72px;object-fit:cover;border-radius:50%;">
-                <?php else: ?><div class="box-list-avatar-placeholder" style="width:72px;height:72px;border-radius:50%;">👤</div><?php endif; ?>
+                <?php if ($profileVisibility === 'public'): ?>
+                    <a class="profile-hero-avatar-link" href="/community.php?m=<?= (int)$user_id ?>" aria-label="View your community profile">
+                <?php else: ?>
+                    <div class="profile-hero-avatar-static">
+                <?php endif; ?>
+                    <?php if (!empty($user['avatar_path'])): ?>
+                        <img src="<?= htmlspecialchars($user['avatar_path'], ENT_QUOTES) ?>" alt="Profile avatar" class="profile-hero-avatar-image">
+                    <?php else: ?>
+                        <div class="profile-hero-avatar-placeholder" aria-hidden="true">👤</div>
+                    <?php endif; ?>
+                <?php if ($profileVisibility === 'public'): ?>
+                    </a>
+                <?php else: ?>
+                    </div>
+                <?php endif; ?>
             </div>
 
             <div>

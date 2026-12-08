@@ -52,61 +52,32 @@ function profileFieldGroups(): array
                     'options' => [
                         'lockee'          => 'Lockee',
                         'keyholder'       => 'Keyholder',
-                        'nothing_special' => 'Nothing special',
-                    ],
-                ],
-                'relationship_status' => [
-                    'label' => 'Relationship', 'type' => 'select',
-                    'options' => [
-                        'single'           => 'Single',
-                        'partnered_closed' => 'Partnered closed',
-                        'partnered_open'   => 'Partnered open',
-                        'poly'             => 'Poly',
                     ],
                 ],
                 'remote_keyholding' => [
-                    'label' => 'Available as remote keyholder', 'type' => 'select',
+                    'label' => 'Remote Keyholding', 'type' => 'select',
                     'options' => [
                         'yes'        => 'Yes',
-                        'interested' => 'Interested',
                         'no'         => 'No',
                     ],
-                    'hint' => 'No box needed. Lockees can give you remote access with your username.',
                 ],
             ],
         ],
-        'experience' => [
-            'title'  => 'Experience & interests',
+        'interests' => [
+            'title'  => 'Interests',
             'fields' => [
-                'experience' => [
-                    'label' => 'Experience', 'type' => 'select',
-                    'options' => [
-                        'beginner'     => 'Beginner',
-                        'intermediate' => 'Intermediate',
-                        'experienced'  => 'Experienced',
-                    ],
-                ],
                 'interests' => [
                     'label' => 'Interests', 'type' => 'multiselect', 'max_items' => 10,
                     'options' => [
                         'chastity'        => 'Chastity',
-                        'denial'          => 'Denial',
-                        'orgasm_control'  => 'Orgasm Control',
-                        'long_term'       => 'Long-term Lock',
-                        'tasks'           => 'Tasks',
-                        'keyholder_games' => 'Keyholder Games',
+                        'long_term'       => 'Longterm Lock',
+                        'tasks'           => 'Tasks & Service',
                         'humiliation'     => 'Humiliation',
-                        'service'         => 'Service',
+                        'sm'              => 'SM',
+                        'bondage'         => 'Bondage',
+                        'public'          => 'Public',
+                        'puppy'           => 'Puppy',
                         'online_only'     => 'Online only',
-                    ],
-                ],
-                'languages' => [
-                    'label' => 'Languages', 'type' => 'multiselect', 'max_items' => 5,
-                    'options' => [
-                        'en' => 'English',    'de' => 'German',  'fr' => 'French',
-                        'es' => 'Spanish',    'it' => 'Italian', 'pt' => 'Portuguese',
-                        'nl' => 'Dutch',      'pl' => 'Polish', 
-                        'tr' => 'Turkish',    'other' => 'Other',
                     ],
                 ],
             ],
@@ -244,7 +215,8 @@ function profileRenderField(string $key, array $def, ?string $value): string
 
     if ($def['type'] === 'multiselect') {
         $selected = ($value !== null && $value !== '') ? explode(',', $value) : [];
-        $html .= '<span class="pf-label">' . $e($def['label']) . '</span><div class="pf-tags">';
+        if (empty($def['hide_label'])) $html .= '<span class="pf-label">' . $e($def['label']) . '</span>';
+        $html .= '<div class="pf-tags">';
         foreach ($def['options'] as $optKey => $optLabel) {
             $chk = in_array((string)$optKey, $selected, true) ? ' checked' : '';
             $html .= '<label class="pf-tag"><input type="checkbox" name="' . $e($name) . '[]" value="' . $e($optKey) . '"' . $chk . '>'
@@ -280,7 +252,12 @@ function profileRenderFormSections(array $user): string
     $html = '';
     foreach (profileFieldGroups() as $group) {
         $html .= '<fieldset class="pf-section"><legend>' . htmlspecialchars($group['title']) . '</legend><div class="pf-grid">';
+        $singleField = count($group['fields']) === 1 ? array_values($group['fields'])[0] : null;
+        $hideRepeatedLabel = $singleField
+            && $singleField['type'] === 'multiselect'
+            && $singleField['label'] === $group['title'];
         foreach ($group['fields'] as $key => $def) {
+            if ($hideRepeatedLabel) $def['hide_label'] = true;
             $html .= profileRenderField($key, $def, $user[$key] ?? null);
         }
         $html .= '</div></fieldset>';

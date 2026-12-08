@@ -40,6 +40,30 @@
 
 }
 
+.profile-hero-avatar { flex: 0 0 auto; }
+.profile-hero-avatar-link,
+.profile-hero-avatar-static {
+    display: inline-flex;
+    width: 96px;
+    height: 96px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+}
+.profile-hero-avatar-link:focus-visible { outline: 2px solid #a78bfa; outline-offset: 4px; }
+.profile-hero-avatar-image,
+.profile-hero-avatar-placeholder {
+    display: flex;
+    width: 96px;
+    height: 96px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+}
+.profile-hero-avatar-image { object-fit: cover; transition: transform .18s ease; }
+.profile-hero-avatar-link:hover .profile-hero-avatar-image { transform: scale(1.04); }
+.profile-hero-avatar-placeholder { background:#34343a; color:#a1a1aa; font-size:32px; }
+
 .settings-hero h1{
 
     margin-bottom:8px;

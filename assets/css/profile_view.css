@@ -7,9 +7,11 @@
 .pv-fact-group-title { margin:0 0 6px; font-size:10px; font-weight:600; text-transform:uppercase;
     letter-spacing:.04em; opacity:.65; }
 .pv-tags-block { margin:0; text-align:left; }
+.pv-tags-block-interests { grid-column:1 / -1; }
 .pv-tags-title { display:block; font-size:10px; text-transform:uppercase; letter-spacing:.04em; opacity:.65; margin-bottom:5px; }
 .pv-tags { display:flex; flex-wrap:wrap; justify-content:flex-start; gap:5px; }
-.pv-tag { padding:3px 8px; border-radius:12px; font-size:11px; font-weight:600; background:rgba(127,127,127,.15); }
+.pv-tag { display:inline-flex; align-items:center; gap:5px; padding:3px 8px; border-radius:12px; font-size:11px; font-weight:600; background:rgba(127,127,127,.15); }
+.pv-tag-icon { width:14px; height:14px; flex:0 0 14px; color:currentColor; }
 
 .pv-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:12px 0; }
 .pv-stat { text-align:center; padding:8px 6px; border-radius:10px; background:rgba(127,127,127,.1); }

@@ -190,7 +190,6 @@
     text-overflow: ellipsis;
     white-space: nowrap;
 }
-.community-tile-age { font-weight: 400; opacity: .85; }
 .community-tile-headline {
     font-size: 12px;
     line-height: 1.3;
