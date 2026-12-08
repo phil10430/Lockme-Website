@@ -618,6 +618,12 @@ if (!empty($_SESSION['id'])) {
     </div>
 
     <div id="mdFacts" class="pv-chips md-chips" hidden></div>
+
+    <section id="mdSocialSection" class="md-section" hidden>
+        <h3 class="md-section-title">Social</h3>
+        <div id="mdSocials" class="md-socials"></div>
+    </section>
+
     <div id="mdExtra"></div>
 
     <section id="mdHoldsSection" class="md-section" hidden>
@@ -630,13 +636,16 @@ if (!empty($_SESSION['id'])) {
         <div id="mdBoxes" class="md-list"></div>
     </section>
 
-    <section id="mdSocialSection" class="md-section" hidden>
-        <h3 class="md-section-title">Social</h3>
-        <div id="mdSocials" class="md-socials"></div>
-    </section>
-
     <div class="md-actions">
-        <button type="button" class="btn-modern" id="mdShare">Share profile</button>
+        <button type="button" class="md-icon-btn md-share-btn" id="mdShare" title="Share profile" aria-label="Share profile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="18" cy="5" r="3"></circle>
+                <circle cx="6" cy="12" r="3"></circle>
+                <circle cx="18" cy="19" r="3"></circle>
+                <path d="m8.6 10.5 6.8-4"></path>
+                <path d="m8.6 13.5 6.8 4"></path>
+            </svg>
+        </button>
         <span id="mdShareMessage" class="md-share-message" role="status" aria-live="polite"></span>
         <button type="button" class="btn-modern" id="mdBack" hidden>Back</button>
         <button type="button" class="btn-modern" id="mdClose">Close</button>

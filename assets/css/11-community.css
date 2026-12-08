@@ -384,6 +384,9 @@
     border: 1px solid rgba(127, 127, 127, .35);
 }
 .md-icon-btn:hover { background: rgba(127, 127, 127, .3); }
+.md-share-btn { position: absolute; top: 14px; right: 14px; }
+.md-share-btn svg { width: 18px; height: 18px; }
+.md-share-btn:focus-visible { outline: 2px solid var(--community-accent); outline-offset: 2px; }
 
 /* Socials */
 .md-socials { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
