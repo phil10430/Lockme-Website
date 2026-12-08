@@ -425,3 +425,14 @@
     background: rgba(251, 191, 36, .12);
     border: 1px solid rgba(251, 191, 36, .4);
 }
+
+
+.community-shop {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    margin: 0 0 18px; padding: 14px 16px; border-radius: 14px;
+    background: rgba(251, 191, 36, .08); border: 1px solid rgba(251, 191, 36, .3);
+}
+.community-shop div { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.community-shop strong { font-size: 14px; }
+.community-shop span { opacity: .75; }
+.community-shop a { text-decoration: none; }

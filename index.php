@@ -115,6 +115,11 @@ require_once __DIR__ . '/templates/header.php';
                 Designed by kinksters, for kinksters.
             </p>
 
+            <p class="hero-keyholder">
+                <strong>Be a keyholder without owning a box.</strong>
+                Sign up for free and take control of a lockee's LockMeBox remotely.
+                <a href="register_page.php">Create free account</a>
+            </p>
            <?php if ($lockedCount > 0 || $previewMembers): ?>
                 <div class="hero-community-status">
 

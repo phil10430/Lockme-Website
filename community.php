@@ -5,6 +5,7 @@ session_start();
 require_once __DIR__ . '/includes/config.php';
 require_once __DIR__ . '/includes/profile_helpers.php';
 require_once __DIR__ . '/includes/profile_view.php';
+require_once __DIR__ . '/includes/shop.php';
 
 $bodyClass = "community-page";
 
@@ -35,7 +36,6 @@ if (isset($_GET['history_box'])) {
     exit;
 }
 
-require_once __DIR__ . '/templates/header.php';
 
 // =========================================================
 // HELPER FUNCTIONS
@@ -224,6 +224,25 @@ if (isset($_GET['m']) && ctype_digit((string) $_GET['m']) && isset($members[(int
     $openUid = (int) $ownersByBox[(string) $_GET['box']]['user_id'];
 }
 
+
+
+$pageTitle = 'Community – LockMeBox';
+if ($openUid !== null) {
+    $om = $members[$openUid];
+    $ogTitle = $om['username'] . ' on LockMeBox';
+    $hl = trim((string) ($om['headline'] ?? ''));
+    $ogDescription = $hl !== '' ? $hl : 'Meet keyholders and lockees on LockMeBox.';
+    if (!empty($om['avatar_path'])) {
+        $ogImage = 'https://lockmebox.com/' . ltrim($om['avatar_path'], '/');
+    }
+    $pageTitle = $ogTitle;
+} else {
+    $ogTitle = 'LockMeBox Community';
+    $ogDescription = $publicUserCount . ' members, ' . $currentlyLockedCount . ' locked right now. Join the community.';
+}
+require_once __DIR__ . '/templates/header.php';
+
+
 // =========================================================
 // KEYHOLDER -> LOCKEES (who does a member currently hold locked?)
 // Only public members are listed. Self-locks are skipped.
@@ -344,6 +363,12 @@ $recentActivity = array_values($recentActivityByBox);
 usort($recentActivity, fn($a, $b) => strtotime($b['created_at']) <=> strtotime($a['created_at']));
 $recentActivity = array_slice($recentActivity, 0, 3);
 
+$viewerHasBox = false;
+if (!empty($_SESSION['id'])) {
+    $s = $pdo->prepare('SELECT 1 FROM user_boxes WHERE user_id = ? LIMIT 1');
+    $s->execute([(int) $_SESSION['id']]);
+    $viewerHasBox = (bool) $s->fetchColumn();
+}
 ?>
 <link rel="stylesheet" href="/assets/css/community.css">
 <link rel="stylesheet" href="/assets/css/profile_view.css">
@@ -360,7 +385,35 @@ $recentActivity = array_slice($recentActivity, 0, 3);
                 <?= $currentlyLockedCount ?> currently locked
             </p>
         </div>
+        
+        <?php if (!$viewerHasBox): ?>
+        <div class="community-shop">
+            <div>
+                <strong>Don't have a LockMeBox yet?</strong>
+                <span><?= (int) $currentlyLockedCount ?> members are locked right now. Join them.</span>
+            </div>
+            <a class="btn-modern" href="<?= htmlspecialchars(shopUrl('community_banner'), ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener">Get your LockMeBox</a>
+        </div>
 
+        <?php if (empty($_SESSION['loggedin'])): ?>
+        <div class="community-shop community-keyholder-cta">
+            <div>
+                <strong>Want to be a keyholder?</strong>
+                <span>Everyone with a free account can control a lockee's box remotely. No box, no Pro needed.</span>
+            </div>
+            <a class="btn-modern" href="register_page.php">Sign up free</a>
+        </div>
+        <?php endif; ?>
+        <?php if (!empty($_SESSION['loggedin']) && !$viewerHasBox): ?>
+        <div class="community-shop community-keyholder-cta">
+            <div>
+                <strong>You can already be a keyholder.</strong>
+                <span>Set your role to Keyholder in your profile. Lockees add your username, and their box appears in your control center.</span>
+            </div>
+            <a class="btn-modern" href="profile_page.php">Edit profile</a>
+        </div>
+        <?php endif; ?>
+        <?php endif; ?>
         <!-- RECENT ACTIVITY -->
         <section class="community-section">
             <div class="community-section-header">

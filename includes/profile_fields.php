@@ -65,12 +65,13 @@ function profileFieldGroups(): array
                     ],
                 ],
                 'remote_keyholding' => [
-                    'label' => 'Remote Keyholding', 'type' => 'select',
+                    'label' => 'Available as remote keyholder', 'type' => 'select',
                     'options' => [
                         'yes'        => 'Yes',
                         'interested' => 'Interested',
                         'no'         => 'No',
                     ],
+                    'hint' => 'No box needed. Lockees can give you remote access with your username.',
                 ],
             ],
         ],

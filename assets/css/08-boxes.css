@@ -75,7 +75,9 @@
     text-align: left;
 }
 
-
+.box-item-link { cursor: pointer; transition: background .18s ease; }
+.box-item-link:hover { background: rgba(127, 127, 127, .12); }
+.box-item-link:focus-visible { outline: 2px solid #4ade80; outline-offset: 2px; }
 /* =========================================================
    HEADER
 ========================================================= */

@@ -107,7 +107,7 @@
     opacity: 1;
 
 }
-
+.top-center .nav-shop { color: #fbbf24; font-weight: 700; }
 @media (max-width: 768px) {
 
     .top-center {

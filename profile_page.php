@@ -464,7 +464,10 @@ $registeredBoxes = $stmt->fetchAll(PDO::FETCH_ASSOC);
             <div class="settings-card-header">Shared with Me</div>
             <div class="settings-card-body">
                 <?php if (empty($sharedWithMe)): ?>
-                    <p class="box-empty">No boxes have been shared with you yet.</p>
+                    <p class="box-empty">
+                        No boxes shared with you yet. Tell lockees your username
+                        <strong><?= htmlspecialchars($username) ?></strong>, they can give you remote access in seconds.
+                    </p>
                 <?php else: ?>
                     <div class="box-list">
                         <?php foreach ($sharedWithMe as $shared):
@@ -473,7 +476,9 @@ $registeredBoxes = $stmt->fetchAll(PDO::FETCH_ASSOC);
                             $sharedActual = $boxActual[$sharedId] ?? null;
                             $sharedLocked = $sharedActual && !empty($sharedActual['effectively_locked']);
                         ?>
-                            <div class="box-item" data-box-id="<?= htmlspecialchars((string)$sharedId, ENT_QUOTES, 'UTF-8') ?>">
+                            <div class="box-item box-item-link" data-box-id="<?= htmlspecialchars((string)$sharedId, ENT_QUOTES, 'UTF-8') ?>"
+                                role="link" tabindex="0" title="Open in control center"
+                                data-href="/index.php">
                                 <div class="box-item-main">
                                     <div class="box-title-row">
                                         <div class="box-title-content">
@@ -515,7 +520,7 @@ $registeredBoxes = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                     </div>
                                     <div class="settings-muted">Owner: <?= htmlspecialchars((string)$shared['owner_username'], ENT_QUOTES, 'UTF-8') ?></div>
                                 </div>
-                                <div class="box-item-actions"><span class="remote-access-pill">Remote access</span></div>
+                                <div class="box-item-actions"><span class="remote-access-pill">Remote control</span></div>
                             </div>
                         <?php endforeach; ?>
                     </div>
@@ -601,8 +606,14 @@ $registeredBoxes = $stmt->fetchAll(PDO::FETCH_ASSOC);
 <dialog id="remoteAccessDialog" class="modern-dialog" aria-labelledby="remoteAccessTitle">
     <h3 id="remoteAccessTitle">Manage Remote Access</h3>
     <p class="settings-muted">LockMeBox #<span id="remoteAccessBoxLabel"></span></p>
-    <p class="settings-muted">Users with access can view the box status and use its available remote controls. Only the owner can manage access.</p>
-
+    <p class="settings-muted">
+        Your keyholder only needs a free account, no box and no Pro.
+        Users with access can view the box status and use its remote controls.
+        Only you as the owner can manage access.
+    </p>
+    <p class="settings-muted">
+        Looking for a keyholder? Browse the <a href="community.php">community</a>.
+    </p>
     <form id="remoteGrantForm" autocomplete="off">
         <div class="input-group">
             <input type="text" name="username" id="remoteGrantUsername" placeholder=" " maxlength="255" required>
@@ -1117,5 +1128,13 @@ window.remoteAccessConfig = <?= json_encode([
     };
     syncDialog();
 })();
+
+document.querySelectorAll('.box-item-link').forEach(function (card) {
+    function go() { location.href = card.dataset.href; }
+    card.addEventListener('click', go);
+    card.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); }
+    });
+});
 </script>
 <?php require_once __DIR__ . '/templates/footer.php'; ?>

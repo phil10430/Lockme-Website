@@ -416,3 +416,9 @@
     }
 
 }
+
+
+.hero-keyholder { max-width: 510px; margin: 16px auto 0; font-size: 14px; line-height: 1.6; color: #c7c7cc; }
+.hero-keyholder strong { color: #fff; display: block; }
+.hero-keyholder a { color: var(--primary-color); font-weight: 600; text-decoration: none; }
+.hero-keyholder a:hover { text-decoration: underline; }
