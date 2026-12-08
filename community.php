@@ -733,7 +733,10 @@ const COMMUNITY_MEMBERS = <?= json_encode($dialogData, JSON_HEX_TAG | JSON_HEX_A
         // Boxes
         const boxList = document.getElementById('mdBoxes');
         boxList.textContent = '';
-        (m.boxes || []).forEach(function (b) {
+        const sortedBoxes = (m.boxes || []).slice().sort(function (a, b) {
+            return Number(b.locked) - Number(a.locked);
+        });
+        sortedBoxes.forEach(function (b) {
             const card = el('div', 'md-box' + (b.locked ? ' is-locked' : ''));
 
             const top = el('div', 'md-box-top');
@@ -748,7 +751,7 @@ const COMMUNITY_MEMBERS = <?= json_encode($dialogData, JSON_HEX_TAG | JSON_HEX_A
             top.appendChild(hb);
             card.appendChild(top);
 
-            if (b.content) card.appendChild(el('div', 'md-box-content', '🔑 ' + b.content));
+            if (b.locked && b.content) card.appendChild(el('div', 'md-box-content', '🔑 ' + b.content));
 
             if (b.locked && b.keyholder) {
                 const kh = el('div', 'md-box-kh');

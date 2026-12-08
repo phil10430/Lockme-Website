@@ -88,6 +88,7 @@ function profileFieldGroups(): array
                 'interests' => [
                     'label' => 'Interests', 'type' => 'multiselect', 'max_items' => 10,
                     'options' => [
+                        'chastity'        => 'Chastity',
                         'denial'          => 'Denial',
                         'orgasm_control'  => 'Orgasm Control',
                         'long_term'       => 'Long-term Lock',
