@@ -1,10 +1,15 @@
 .pv-about { text-align:left; font-size:14px; line-height:1.55; margin:10px 0; padding:12px 14px;
     border-radius:12px; background:rgba(127,127,127,.08); overflow-wrap:anywhere; }
 
-.pv-tags-block { margin:8px 0; text-align:center; }
-.pv-tags-title { display:block; font-size:10px; text-transform:uppercase; letter-spacing:.04em; opacity:.65; margin-bottom:4px; }
-.pv-tags { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; }
-.pv-tag { padding:3px 10px; border-radius:12px; font-size:12px; font-weight:600; background:rgba(127,127,127,.15); }
+.pv-fact-groups, .pv-tags-groups { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; }
+.pv-fact-group, .pv-tags-block { min-width:0; padding:9px 10px; border:1px solid rgba(127,127,127,.14);
+    border-radius:12px; background:rgba(127,127,127,.05); }
+.pv-fact-group-title { margin:0 0 6px; font-size:10px; font-weight:600; text-transform:uppercase;
+    letter-spacing:.04em; opacity:.65; }
+.pv-tags-block { margin:0; text-align:left; }
+.pv-tags-title { display:block; font-size:10px; text-transform:uppercase; letter-spacing:.04em; opacity:.65; margin-bottom:5px; }
+.pv-tags { display:flex; flex-wrap:wrap; justify-content:flex-start; gap:5px; }
+.pv-tag { padding:3px 8px; border-radius:12px; font-size:11px; font-weight:600; background:rgba(127,127,127,.15); }
 
 .pv-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:12px 0; }
 .pv-stat { text-align:center; padding:8px 6px; border-radius:10px; background:rgba(127,127,127,.1); }
@@ -15,7 +20,17 @@
 .pv-badge { display:inline-flex; align-items:center; gap:6px; padding:5px 11px; border-radius:14px;
     font-size:12px; font-weight:600; background:rgba(251,191,36,.12); color:#fbbf24; }
 
-.pv-chips { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 14px; }
-.pv-chip { display:inline-flex; flex-direction:column; padding:6px 12px; border-radius:12px;
-    background:rgba(127,127,127,.12); font-size:13px; font-weight:600; line-height:1.25; }
-.pv-chip small { font-size:10px; font-weight:500; opacity:.65; text-transform:uppercase; letter-spacing:.04em; }
+.pv-chips { display:flex; flex-wrap:wrap; gap:6px; }
+.pv-chip { display:inline-flex; flex-direction:column; padding:5px 8px; border-radius:10px;
+    background:rgba(127,127,127,.12); font-size:12px; font-weight:600; line-height:1.2; }
+.pv-chip small { font-size:9px; font-weight:500; opacity:.65; text-transform:uppercase; letter-spacing:.04em; }
+
+.profile-summary-card { margin-bottom:16px; border-radius:18px; }
+.profile-summary-card .settings-card-header { padding:14px 18px; letter-spacing:1px; }
+.profile-summary-body { padding:16px 18px; }
+.profile-summary-body .pv-about { margin:8px 0; padding:10px 12px; }
+
+@media (max-width:520px) {
+    .pv-fact-groups, .pv-tags-groups { grid-template-columns:1fr; }
+    .profile-summary-body { padding:14px; }
+}

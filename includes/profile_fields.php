@@ -213,18 +213,22 @@ function profileBuildFacts(array $row): array
     $facts = [];
 
     $age = profileAge($row['birth_date'] ?? null);
-    if ($age !== null) $facts[] = ['label' => 'Age', 'value' => (string)$age];
+    if ($age !== null) $facts[] = ['group' => 'About you', 'label' => 'Age', 'value' => (string)$age];
 
     $place = array_filter([
         trim((string)($row['city'] ?? '')),
         profileOptionLabel('country', $row['country'] ?? null),
     ], fn($v) => $v !== '');
-    if ($place) $facts[] = ['label' => 'Location', 'value' => implode(', ', $place)];
+    if ($place) $facts[] = ['group' => 'About you', 'label' => 'Location', 'value' => implode(', ', $place)];
 
-    foreach (profileFieldDefs() as $key => $def) {
-        if ($def['type'] !== 'select' || $key === 'country') continue;
-        $label = profileOptionLabel($key, $row[$key] ?? null);
-        if ($label !== '') $facts[] = ['label' => $def['label'], 'value' => $label];
+    foreach (profileFieldGroups() as $group) {
+        foreach ($group['fields'] as $key => $def) {
+            if ($def['type'] !== 'select' || $key === 'country') continue;
+            $label = profileOptionLabel($key, $row[$key] ?? null);
+            if ($label !== '') {
+                $facts[] = ['group' => $group['title'], 'label' => $def['label'], 'value' => $label];
+            }
+        }
     }
     return $facts;
 }

@@ -60,7 +60,7 @@ $registeredBoxes = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
   
         <!-- USER PROFILE -->
-        <div class="settings-card">
+        <div class="settings-card profile-summary-card">
             <div class="settings-card-header profile-heading">
                 <span>My Profile</span>
                 <span id="profileVisibilityBadge" class="profile-visibility-badge <?= $profileVisibility === 'public' ? 'is-public' : 'is-private' ?>" aria-label="Profile visibility: <?= $profileVisibility ?>">
@@ -72,7 +72,7 @@ $registeredBoxes = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     <span id="profileVisibilityLabel"><?= $profileVisibility === 'public' ? 'Public' : 'Private' ?></span>
                 </span>
             </div>
-          <div class="settings-card-body">
+          <div class="settings-card-body profile-summary-body">
                 <?= profileRenderChips(profileBuildFacts($user)) ?>
                 <?= profileRenderExtras($user, $myStats) ?>
                 <button type="button" class="btn-modern" onclick="document.getElementById('userDetailsDialog').showModal()">Edit Profile</button>
