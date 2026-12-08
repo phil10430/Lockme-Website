@@ -386,8 +386,10 @@
 .md-social:hover { background: rgba(127, 127, 127, .15); }
 
 /* Actions */
-.md-actions { display: flex; justify-content: center; gap: 10px; margin-top: 24px; }
+.md-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 24px; }
 .md-actions [hidden] { display: none; }
+.md-share-message { flex-basis: 100%; color: var(--community-muted); font-size: 12px; text-align: center; }
+.md-share-message:empty { display: none; }
 
 /* =========================================================
    RESPONSIVE

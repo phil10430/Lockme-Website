@@ -609,6 +609,8 @@ if (!empty($_SESSION['id'])) {
     </section>
 
     <div class="md-actions">
+        <button type="button" class="btn-modern" id="mdShare">Share profile</button>
+        <span id="mdShareMessage" class="md-share-message" role="status" aria-live="polite"></span>
         <button type="button" class="btn-modern" id="mdBack" hidden>Back</button>
         <button type="button" class="btn-modern" id="mdClose">Close</button>
     </div>
@@ -834,6 +836,7 @@ const COMMUNITY_MEMBERS = <?= json_encode($dialogData, JSON_HEX_TAG | JSON_HEX_A
         document.getElementById('mdSocialSection').hidden = !any;
 
         document.getElementById('mdBack').hidden = stack.length === 0;
+        document.getElementById('mdShareMessage').textContent = '';
         dlg.scrollTop = 0;
 
         // Address bar always holds a shareable link to the open profile
@@ -856,6 +859,35 @@ const COMMUNITY_MEMBERS = <?= json_encode($dialogData, JSON_HEX_TAG | JSON_HEX_A
     });
 
     document.getElementById('mdClose').addEventListener('click', function () { dlg.close(); });
+    document.getElementById('mdShare').addEventListener('click', async function () {
+        const member = current !== null ? COMMUNITY_MEMBERS[current] : null;
+        if (!member) return;
+
+        const url = new URL(location.pathname, location.origin);
+        url.searchParams.set('m', String(member.uid));
+        const shareData = {
+            title: member.name + ' on LockMeBox',
+            text: 'View ' + member.name + '\'s LockMeBox profile.',
+            url: url.href,
+        };
+        const message = document.getElementById('mdShareMessage');
+        message.textContent = '';
+
+        try {
+            if (navigator.share) {
+                try {
+                    await navigator.share(shareData);
+                    return;
+                } catch (error) {
+                    if (error.name === 'AbortError') return;
+                }
+            }
+            await window.copyTextToClipboard(url.href);
+            message.textContent = 'Profile link copied.';
+        } catch (error) {
+            message.textContent = 'Could not share the profile link.';
+        }
+    });
     document.getElementById('mdBack').addEventListener('click', function () {
         const prev = stack.pop();
         if (prev !== undefined) render(COMMUNITY_MEMBERS[prev]);

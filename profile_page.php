@@ -76,6 +76,7 @@ $registeredBoxes = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     <input type="checkbox" id="profileVisibilityToggle" <?= $profileVisibility === 'public' ? 'checked' : '' ?>>
                     <span class="profile-visibility-slider" aria-hidden="true"></span>
                 </label>
+                <button type="button" class="btn-modern profile-share-button" onclick="openProfileShareDialog()">Share profile</button>
                 <span id="profileVisibilityMessage" class="profile-visibility-message" role="status" aria-live="polite" hidden></span>
             </div>
           <div class="settings-card-body profile-summary-body">
@@ -345,59 +346,6 @@ $registeredBoxes = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
                                         </button>
 
-
-                                        <!-- Share -->
-                                        <button
-                                            type="button"
-                                            class="box-icon-btn"
-                                            title="Share Status"
-                                            aria-label="Share Status"
-                                            onclick="openShareDialog('<?= htmlspecialchars($bid) ?>')">
-
-                                            <svg
-                                                viewBox="0 0 24 24"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                stroke-width="2"
-                                                stroke-linecap="round"
-                                                stroke-linejoin="round"
-                                                aria-hidden="true">
-
-                                                <circle
-                                                    cx="18"
-                                                    cy="5"
-                                                    r="3">
-                                                </circle>
-
-                                                <circle
-                                                    cx="6"
-                                                    cy="12"
-                                                    r="3">
-                                                </circle>
-
-                                                <circle
-                                                    cx="18"
-                                                    cy="19"
-                                                    r="3">
-                                                </circle>
-
-                                                <line
-                                                    x1="8.59"
-                                                    y1="13.51"
-                                                    x2="15.42"
-                                                    y2="17.49">
-                                                </line>
-
-                                                <line
-                                                    x1="15.41"
-                                                    y1="6.51"
-                                                    x2="8.59"
-                                                    y2="10.49">
-                                                </line>
-
-                                            </svg>
-
-                                        </button>
 
                                     </div>
 
@@ -986,10 +934,10 @@ $registeredBoxes = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 <dialog id="shareDialog" class="modern-dialog">
 
-    <h4>Share Status of LockMeBox <span id="shareBoxName"></span></h4>
+    <h4 id="shareDialogTitle">Share your profile</h4>
 
     <div id="sharePublicWarning" class="alert alert-danger" style="display:none;">
-        Your profile is private. Change profile visibility under Edit Profile to make it public.
+        Your profile is private. Switch it to Public beside My Profile before sharing.
     </div>
 
 
@@ -1036,6 +984,8 @@ $registeredBoxes = $stmt->fetchAll(PDO::FETCH_ASSOC);
 window.boxDetails = <?= json_encode($boxDetails, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?>;
 window.boxHistoryData = <?= json_encode($boxHistory, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?>;
 window.profileVisibility = <?= json_encode($profileVisibility, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?>;
+window.profileShareUrl = <?= json_encode('/community.php?m=' . (int)$user_id, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?>;
+window.profileShareName = <?= json_encode($username, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?>;
 window.remoteAccessConfig = <?= json_encode([
     'csrfToken' => $remoteAccessCsrf,
     'permissions' => $remoteAccessByBox,
@@ -1044,6 +994,7 @@ window.remoteAccessConfig = <?= json_encode([
 
 <style>
 .profile-heading { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.profile-share-button { flex:0 0 auto; width:auto; margin-left:auto; padding:6px 12px; font-size:12px; letter-spacing:0; text-transform:none; white-space:nowrap; }
 .profile-visibility-badge { display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:20px; font-size:12px; font-weight:600; white-space:nowrap; }
 .profile-visibility-badge.is-public { color:#4ade80; background:rgba(74,222,128,.12); }
 .profile-visibility-badge.is-private { color:#fbbf24; background:rgba(251,191,36,.12); }
