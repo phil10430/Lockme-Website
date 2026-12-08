@@ -484,6 +484,15 @@ if (!empty($_SESSION['id'])) {
                     <button type="button" class="community-filter-btn" data-filter-group="status" data-filter-value="locked">Locked</button>
                     <button type="button" class="community-filter-btn" data-filter-group="status" data-filter-value="open">Open</button>
                 </div>
+                <label class="community-sort-control" for="communitySort">
+                    <span class="community-filter-label">Sort by</span>
+                    <select id="communitySort" class="community-sort-select">
+                        <option value="username">Username</option>
+                        <option value="newest">Newly added</option>
+                        <option value="last-locked">Last locked</option>
+                        <option value="longest-locked">Longest locked</option>
+                    </select>
+                </label>
             </div>
 
             <?php if (empty($members)): ?>
@@ -519,6 +528,21 @@ if (!empty($_SESSION['id'])) {
                             $role = (string) ($member['profile_role'] ?? '');
                             $roleLabel = profileOptionLabel('profile_role', $role);
                             $isPro = (string) ($member['pro_version'] ?? '0') === '1';
+                            $memberAdded = strtotime((string) ($member['member_since'] ?? '')) ?: 0;
+                            $lockedBoxCount = 0;
+                            $lastLockedAt = 0;
+                            $longestLockedAt = 0;
+                            foreach ($member['boxes'] as $bid) {
+                                $boxStatus = $latestStatus[$bid] ?? null;
+                                if (!community_is_effectively_locked($boxStatus)) continue;
+
+                                $lockedBoxCount++;
+                                $lockedAt = strtotime((string) ($boxStatus['created_at'] ?? '')) ?: 0;
+                                if ($lockedAt > $lastLockedAt) $lastLockedAt = $lockedAt;
+                                if ($lockedAt > 0 && ($longestLockedAt === 0 || $lockedAt < $longestLockedAt)) {
+                                    $longestLockedAt = $lockedAt;
+                                }
+                            }
                         ?>
                         <button
                             type="button"
@@ -526,6 +550,11 @@ if (!empty($_SESSION['id'])) {
                             data-uid="<?= (int) $uid ?>"
                             data-role="<?= htmlspecialchars($role, ENT_QUOTES, 'UTF-8') ?>"
                             data-state="<?= htmlspecialchars($filterState, ENT_QUOTES, 'UTF-8') ?>"
+                            data-username="<?= htmlspecialchars($lockeeName, ENT_QUOTES, 'UTF-8') ?>"
+                            data-added="<?= (int) $memberAdded ?>"
+                            data-locked-count="<?= $lockedBoxCount ?>"
+                            data-last-locked="<?= $lastLockedAt ?>"
+                            data-longest-locked="<?= $longestLockedAt ?>"
                             aria-haspopup="dialog"
                             aria-label="View profile for <?= htmlspecialchars($lockeeName, ENT_QUOTES, 'UTF-8') ?>"
                         >
@@ -635,7 +664,9 @@ const COMMUNITY_MEMBERS = <?= json_encode($dialogData, JSON_HEX_TAG | JSON_HEX_A
     const buttons = document.querySelectorAll('.community-filter-btn');
     const countEl = document.getElementById('communityCount');
     const noMatch = document.getElementById('communityNoMatch');
+    const sortSelect = document.getElementById('communitySort');
     const state = { role: 'all', status: 'all' };
+    const usernameCollator = new Intl.Collator(undefined, { sensitivity: 'base' });
 
     function roleMatches(role) {
         if (state.role === 'all') return true;
@@ -645,6 +676,27 @@ const COMMUNITY_MEMBERS = <?= json_encode($dialogData, JSON_HEX_TAG | JSON_HEX_A
     }
 
     function apply() {
+        const sortedCards = cards.slice().sort(function (a, b) {
+            if (sortSelect.value === 'newest') {
+                const addedDifference = Number(b.dataset.added || 0) - Number(a.dataset.added || 0);
+                if (addedDifference !== 0) return addedDifference;
+            } else if (sortSelect.value === 'last-locked' || sortSelect.value === 'longest-locked') {
+                const aLocked = Number(a.dataset.lockedCount || 0) > 0;
+                const bLocked = Number(b.dataset.lockedCount || 0) > 0;
+                if (aLocked !== bLocked) return aLocked ? -1 : 1;
+
+                const key = sortSelect.value === 'last-locked' ? 'lastLocked' : 'longestLocked';
+                const aTimestamp = Number(a.dataset[key] || 0);
+                const bTimestamp = Number(b.dataset[key] || 0);
+                const timestampDifference = sortSelect.value === 'last-locked'
+                    ? bTimestamp - aTimestamp
+                    : aTimestamp - bTimestamp;
+                if (timestampDifference !== 0) return timestampDifference;
+            }
+            return usernameCollator.compare(a.dataset.username || '', b.dataset.username || '');
+        });
+        sortedCards.forEach(function (card) { grid.appendChild(card); });
+
         let shown = 0;
         cards.forEach(function (card) {
             const ok = roleMatches(card.dataset.role || '') &&
@@ -670,6 +722,8 @@ const COMMUNITY_MEMBERS = <?= json_encode($dialogData, JSON_HEX_TAG | JSON_HEX_A
             apply();
         });
     });
+    sortSelect.addEventListener('change', apply);
+    apply();
 })();
 
 // ---------- Member dialog ----------

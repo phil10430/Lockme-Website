@@ -13,5 +13,6 @@ function profileInterestIconPaths(): array
         'public' => '<circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"></path>',
         'puppy' => '<ellipse cx="12" cy="16" rx="4" ry="3.5"></ellipse><circle cx="6.5" cy="10" r="1.5"></circle><circle cx="10.5" cy="7" r="1.5"></circle><circle cx="15.5" cy="7" r="1.5"></circle><circle cx="18" cy="10" r="1.5"></circle>',
         'online_only' => '<rect x="3" y="4" width="18" height="13" rx="2"></rect><path d="M8 21h8m-4-4v4"></path>',
+        'piss' => '<path d="M12 2c-1.5 0-3 1.5-3 3v6a3 3 0 0 0 6 0V5c0-1.5-1.5-3-3-3Z"></path><path d="M12 22v-4"></path><path d="M8 18h8"></path>',
     ];
 }

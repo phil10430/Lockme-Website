@@ -458,74 +458,38 @@ $registeredBoxes = $stmt->fetchAll(PDO::FETCH_ASSOC);
             </div>
         </div>
 
-        <!-- SECURITY -->
-
-        <div class="settings-card">
-
-            <div class="settings-card-header">
-                Security
+        <!-- ACCOUNT SETTINGS -->
+        <div class="settings-card account-settings-card">
+            <div class="settings-card-header">Account Settings</div>
+            <div class="settings-card-body account-settings-list">
+                <div class="account-settings-row">
+                    <div class="account-settings-copy">
+                        <strong>Password</strong>
+                        <span>Update your account password</span>
+                    </div>
+                    <button type="button" class="btn-modern" onclick="document.getElementById('passwordDialog').showModal()">
+                        Change Password
+                    </button>
+                </div>
+                <div class="account-settings-row">
+                    <div class="account-settings-copy">
+                        <strong>E-Mail</strong>
+                        <span><?= htmlspecialchars($user['email'], ENT_QUOTES, 'UTF-8') ?></span>
+                    </div>
+                    <button type="button" class="btn-modern" onclick="document.getElementById('emailDialog').showModal()">
+                        Change E-Mail
+                    </button>
+                </div>
+                <div class="account-settings-row account-settings-danger">
+                    <div class="account-settings-copy">
+                        <strong>Delete account</strong>
+                        <span>This action cannot be undone.</span>
+                    </div>
+                    <button type="button" class="btn-danger-modern" onclick="document.getElementById('deleteDialog').showModal()">
+                        Delete Account
+                    </button>
+                </div>
             </div>
-
-            <div class="settings-card-body">
-
-                <button
-                    class="btn-modern"
-                    onclick="document.getElementById('passwordDialog').showModal()">
-
-                    Change Password
-
-                </button>
-
-            </div>
-
-        </div>
-
-        <!-- EMAIL -->
-
-        <div class="settings-card">
-
-            <div class="settings-card-header">
-                E-Mail
-            </div>
-
-            <div class="settings-card-body">
-
-                <p class="settings-muted">
-                    <?php echo htmlspecialchars($user['email']); ?>
-                </p>
-
-                <button
-                    class="btn-modern"
-                    onclick="document.getElementById('emailDialog').showModal()">
-
-                    Change E-Mail
-
-                </button>
-
-            </div>
-
-        </div>
-
-        <!-- DANGER ZONE -->
-
-        <div class="settings-card danger-zone">
-
-            <div class="settings-card-header">
-                Account
-            </div>
-
-            <div class="settings-card-body">
-
-                <button
-                    class="btn-danger-modern"
-                    onclick="document.getElementById('deleteDialog').showModal()">
-
-                    Delete Account
-
-                </button>
-
-            </div>
-
         </div>
 
     </div>

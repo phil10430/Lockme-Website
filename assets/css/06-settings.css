@@ -142,6 +142,36 @@
 
 }
 
+.account-settings-card .settings-card-body { display:grid; gap:8px; padding:14px 18px; }
+.account-settings-row {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    padding:11px 13px;
+    border:1px solid rgba(255,255,255,.07);
+    border-radius:12px;
+    background:rgba(255,255,255,.025);
+}
+.account-settings-copy { display:flex; flex-direction:column; gap:3px; min-width:0; }
+.account-settings-copy strong { font-size:14px; font-weight:600; }
+.account-settings-copy span { color:var(--secondary-color); font-size:12px; overflow-wrap:anywhere; }
+.account-settings-row .btn-modern,
+.account-settings-row .btn-danger-modern {
+    flex:0 0 auto;
+    margin:0;
+    padding:9px 16px;
+    font-size:12px;
+    letter-spacing:.04em;
+}
+.account-settings-danger { border-color:rgba(248,113,113,.2); }
+
+@media(max-width:520px) {
+    .account-settings-row { align-items:flex-start; flex-direction:column; gap:10px; }
+    .account-settings-row .btn-modern,
+    .account-settings-row .btn-danger-modern { width:100%; }
+}
+
 /* PRO STATUS */
 
 .pro-status{

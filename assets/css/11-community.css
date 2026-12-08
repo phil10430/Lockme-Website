@@ -111,8 +111,20 @@
 .community-activity-time { flex: 0 0 auto; color: var(--community-muted); font-size: 11px; }
 
 /* ---------- Filter ---------- */
-.community-filters { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 0 0 16px; }
+.community-filters { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; margin: 0 0 16px; }
 .community-filter-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.community-sort-control { display: flex; align-items: center; gap: 6px; margin: 0 0 0 auto; white-space: nowrap; }
+.community-sort-select {
+    min-height: 32px;
+    padding: 5px 28px 5px 10px;
+    border: 1px solid rgba(127, 127, 127, .35);
+    border-radius: 16px;
+    color: inherit;
+    background: #222225;
+    font: inherit;
+    font-size: 13px;
+}
+.community-sort-select:focus-visible { outline: 2px solid var(--community-accent); outline-offset: 2px; }
 .community-filter-label {
     margin-right: 4px;
     font-size: 11px;
@@ -399,6 +411,7 @@
     .community-page .settings-container { width: 100%; }
     .community-lockee-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .community-activity-item { padding: 11px 12px; }
+    .community-sort-control { margin-left: 0; }
 }
 
 .community-tile-pro {
