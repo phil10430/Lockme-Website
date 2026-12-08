@@ -389,17 +389,17 @@ if (!empty($_SESSION['id'])) {
         <?php if (!$viewerHasBox): ?>
         <div class="community-shop">
             <div>
-                <strong>Don't have a LockMeBox yet?</strong>
-                <span><?= (int) $currentlyLockedCount ?> members are locked right now. Join them.</span>
+                <strong>Curious about the LockMeBox?</strong>
+                <span>Explore app-connected password and timer locking with the LockMeBox hardware.</span>
             </div>
-            <a class="btn-modern" href="<?= htmlspecialchars(shopUrl('community_banner'), ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener">Get your LockMeBox</a>
+            <a class="btn-modern" href="<?= htmlspecialchars(shopUrl('community_banner'), ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener">Explore LockMeBox</a>
         </div>
 
         <?php if (empty($_SESSION['loggedin'])): ?>
         <div class="community-shop community-keyholder-cta">
             <div>
                 <strong>Want to be a keyholder?</strong>
-                <span>Everyone with a free account can control a lockee's box remotely. No box, no Pro needed.</span>
+                <span>Create a free account. A Lockee can grant you access; remote controls require their active Pro subscription.</span>
             </div>
             <a class="btn-modern" href="register_page.php">Sign up free</a>
         </div>
@@ -408,7 +408,7 @@ if (!empty($_SESSION['id'])) {
         <div class="community-shop community-keyholder-cta">
             <div>
                 <strong>You can already be a keyholder.</strong>
-                <span>Set your role to Keyholder in your profile. Lockees add your username, and their box appears in your control center.</span>
+                <span>Set your role to Keyholder in your profile. A Lockee can grant access; remote controls require their active Pro subscription.</span>
             </div>
             <a class="btn-modern" href="profile_page.php">Edit profile</a>
         </div>

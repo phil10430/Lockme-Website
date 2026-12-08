@@ -8,17 +8,57 @@
 
     .topbar{
 
-        padding:0 20px;
+        padding:0;
+
+    }
+
+    .topbar-inner{
+
+        gap:8px;
+
+        padding:0 12px;
+
+    }
+
+    .top-center{
+
+        position:static;
+
+        flex:1 1 auto;
+
+        justify-content:center;
+
+        gap:clamp(8px, 2.4vw, 16px);
+
+        min-width:0;
+
+        transform:none;
+
+    }
+
+    .top-center a{
+
+        font-size:clamp(9px, 1.8vw, 10.5px);
+
+        letter-spacing:.3px;
+
+        white-space:nowrap;
 
     }
 
     .top-right{
 
-        gap:14px;
+        flex:0 0 auto;
+
+        gap:4px;
 
     }
 
     .top-right a{
+
+        width:30px;
+
+        height:34px;
 
         font-size:16px;
 
@@ -26,7 +66,7 @@
 
     .logo img{
 
-        height:40px;
+        height:32px;
 
     }
 

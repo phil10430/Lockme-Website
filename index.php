@@ -115,12 +115,7 @@ require_once __DIR__ . '/templates/header.php';
                 Designed by kinksters, for kinksters.
             </p>
 
-            <p class="hero-keyholder">
-                <strong>Be a keyholder without owning a box.</strong>
-                Sign up for free and take control of a lockee's LockMeBox remotely.
-                <a href="register_page.php">Create free account</a>
-            </p>
-           <?php if ($lockedCount > 0 || $previewMembers): ?>
+            <?php if ($lockedCount > 0 || $previewMembers): ?>
                 <div class="hero-community-status">
 
                     <?php if ($previewMembers): ?>
@@ -154,22 +149,22 @@ require_once __DIR__ . '/templates/header.php';
                 </div>
             <?php endif; ?>
 
-            <div class="hero-buttons">
-
-                <a
-                    href="https://kinkystuffmade.com/product/lockmebox"
-                    target="_blank"
-                    rel="noopener"
-                >
-                    <span class="btn-modern">Shop Now</span>
-                </a>
-
-                <a href="https://lockmebox.com/control_center.php">
-                    <span class="btn-modern">Sign In</span>
-                </a>
-
+            <div class="hero-paths">
+                <section class="hero-path">
+                    <h2>I'm a Lockee</h2>
+                    <p>Lock with a password or timer using the LockMeBox app and hardware.</p>
+                    <a class="btn-modern hero-path-cta" href="<?= htmlspecialchars(shopUrl('landing_lockee'), ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener">
+                        Explore LockMeBox
+                    </a>
+                </section>
+                <section class="hero-path">
+                    <h2>I'm a Keyholder</h2>
+                    <p>Create a free account. A Lockee can grant you access; remote controls require their active Pro subscription.</p>
+                    <a class="btn-modern hero-path-cta" href="register_page.php">Create free account</a>
+                </section>
             </div>
 
+            <a class="hero-sign-in" href="https://lockmebox.com/control_center.php">Already have an account? Sign in</a>
         </div>
 
     </section>
