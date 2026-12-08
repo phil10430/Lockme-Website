@@ -182,7 +182,7 @@ $registeredBoxes = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                         BOX CONTENT / KEY
                                     ====================================================== -->
 
-                                    <?php if ($d && !empty($d['box_content'])): ?>
+                                    <?php if ($d && ($boxContentImage = profileBoxImagePath($d['box_content'] ?? null))): ?>
 
                                         <div class="box-content-tag">
 
@@ -208,9 +208,7 @@ $registeredBoxes = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                             </svg>
 
 
-                                            <span>
-                                                <?= htmlspecialchars($d['box_content']) ?>
-                                            </span>
+                                            <img class="box-content-thumbnail" src="/<?= htmlspecialchars($boxContentImage, ENT_QUOTES, 'UTF-8') ?>" alt="Photo of locked contents" loading="lazy">
 
                                         </div>
 
@@ -322,8 +320,8 @@ $registeredBoxes = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
                                         <!-- Box Details -->
                                         <button type="button" class="box-icon-btn"
-                                        title="<?= $isLocked ? 'Box details can only be changed while the box is open' : 'Set Details' ?>"
-                                        aria-label="Set Details"
+                                        title="<?= $isLocked ? 'Photo can only be changed while the box is open' : 'Upload a photo of what is locked' ?>"
+                                        aria-label="Upload a photo of what is locked"
                                         <?= $isLocked ? 'disabled style="opacity:.4;cursor:not-allowed;"' : '' ?>
                                         onclick="openBoxDetailsDialog('<?= htmlspecialchars($bid) ?>')">
 
@@ -336,11 +334,9 @@ $registeredBoxes = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                                 stroke-linejoin="round"
                                                 aria-hidden="true">
 
-                                                <path d="M12 20h9"></path>
-
-                                                <path
-                                                    d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z">
-                                                </path>
+                                                <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                                                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                                <path d="m21 15-5-5L5 21"></path>
 
                                             </svg>
 
@@ -448,7 +444,7 @@ $registeredBoxes = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                         </div>
                                     <?php endif; ?>
 
-                                    <?php if ($sharedDetails && !empty($sharedDetails['box_content'])): ?>
+                                    <?php if ($sharedDetails && ($sharedContentImage = profileBoxImagePath($sharedDetails['box_content'] ?? null))): ?>
                                         <div class="box-content-tag">
                                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                 <circle cx="7.5" cy="15.5" r="5.5"></circle>
@@ -456,7 +452,7 @@ $registeredBoxes = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                                 <path d="m15.5 7.5 3 3"></path>
                                                 <path d="m18.5 4.5 3 3"></path>
                                             </svg>
-                                            <span><?= htmlspecialchars((string)$sharedDetails['box_content'], ENT_QUOTES, 'UTF-8') ?></span>
+                                            <img class="box-content-thumbnail" src="/<?= htmlspecialchars($sharedContentImage, ENT_QUOTES, 'UTF-8') ?>" alt="Photo of locked contents" loading="lazy">
                                         </div>
                                     <?php endif; ?>
 
@@ -896,13 +892,18 @@ $registeredBoxes = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 <dialog id="boxDetailsDialog" class="modern-dialog">
 
-    <h3>Box Details – <span id="detailsBoxName"></span></h3>
+    <h3>Photo of locked contents – <span id="detailsBoxName"></span></h3>
 
-    <form id="boxDetailsForm">
-        
-        <div class="input-group">
-            <input type="text" id="detailsBoxContent" name="box_content" placeholder=" " maxlength="255">
-            <label for="detailsBoxContent">Keys for</label>
+    <form id="boxDetailsForm" enctype="multipart/form-data">
+        <div class="box-image-upload">
+            <label for="detailsBoxImage">Upload a picture of what's locked inside</label>
+            <input type="file" id="detailsBoxImage" name="box_image" accept="image/jpeg,image/png,image/webp">
+            <small>JPG, PNG or WebP. Images are resized to max. 512 × 512 px and compressed to 500 KB.</small>
+            <img id="detailsBoxImagePreview" class="box-image-preview" alt="Preview of locked contents" hidden>
+            <label id="detailsRemoveImageLabel" class="box-image-remove" hidden>
+                <input type="checkbox" id="detailsRemoveImage" name="remove_box_image" value="1">
+                Remove current picture
+            </label>
         </div>
         <div
             id="detailsError"

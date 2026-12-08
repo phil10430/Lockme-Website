@@ -290,6 +290,27 @@
     color: #b8b8c1;
 }
 
+.box-content-thumbnail {
+    width: 42px;
+    height: 42px;
+    border-radius: 7px;
+    object-fit: cover;
+}
+
+.box-image-upload {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 12px 0;
+}
+
+.box-image-upload > label:first-child { font-weight: 600; }
+.box-image-upload input[type="file"] { width: 100%; font-size: 13px; }
+.box-image-upload small { font-size: 12px; opacity: .7; }
+.box-image-preview { width: min(180px, 100%); height: 140px; border-radius: 10px; object-fit: contain; background: rgba(127,127,127,.1); }
+.box-image-preview[hidden], .box-image-remove[hidden] { display: none; }
+.box-image-remove { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+
 
 /* =========================================================
    LOCK STATUS

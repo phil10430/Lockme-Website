@@ -137,10 +137,13 @@ if (isset($_POST['removeBox'])) {
 // SAVE BOX DETAILS (only while box is open; keyholder is set automatically)
 // =========================================================
 if (isset($_POST['saveBoxDetails'])) {
-    $boxId   = trim((string)($_POST['boxId'] ?? ''));
-    $content = trim((string)($_POST['box_content'] ?? ''));
-    if (!preg_match('/^\d{6}$/', $boxId) || mb_strlen($content) > 255)
+    $boxId = trim((string)($_POST['boxId'] ?? ''));
+    if (!hash_equals($remoteAccessCsrf, (string)($_POST['csrf_token'] ?? ''))) {
+        profileJson(['success' => false, 'message' => 'Invalid security token.'], 403);
+    }
+    if (!preg_match('/^\d{6}$/', $boxId))
         profileJson(['success' => false, 'message' => 'Invalid box details.'], 400);
+    $newImage = null;
     try {
         $stmt = $pdo->prepare('SELECT 1 FROM user_boxes WHERE user_id=? AND box_id=?');
         $stmt->execute([$user_id, $boxId]);
@@ -152,13 +155,26 @@ if (isset($_POST['saveBoxDetails'])) {
         if (is_effectively_locked($current))
             profileJson(['success' => false, 'message' => 'Box details can only be changed while the box is open.'], 409);
 
+        $stmt = $pdo->prepare('SELECT box_content FROM box_details WHERE box_id = ?');
+        $stmt->execute([$boxId]);
+        $oldImage = profileBoxImagePath($stmt->fetchColumn() ?: null);
+        $newImage = profileBoxImageUpload();
+        $removeImage = (string)($_POST['remove_box_image'] ?? '') === '1';
+        $contentImage = $newImage ?? ($removeImage ? null : $oldImage);
+
         $stmt = $pdo->prepare("INSERT INTO box_details (box_id, keyholder, box_content) VALUES (?, '', ?)
                                ON DUPLICATE KEY UPDATE box_content = VALUES(box_content)");
-        $stmt->execute([$boxId, $content !== '' ? $content : null]);
+        $stmt->execute([$boxId, $contentImage]);
+        if ($oldImage !== null && $oldImage !== $contentImage) profileDeleteOwnedBoxImage($oldImage);
         profileJson(['success' => true]);
     } catch (Throwable $e) {
-        error_log($e->getMessage());
-        profileJson(['success' => false, 'message' => 'Could not save box details.'], 500);
+        if ($newImage !== null) profileDeleteOwnedBoxImage($newImage);
+        $status = $e instanceof InvalidArgumentException ? 400 : 500;
+        if ($status === 500) error_log($e->getMessage());
+        profileJson([
+            'success' => false,
+            'message' => $status === 400 ? $e->getMessage() : 'Could not save box photo.',
+        ], $status);
     }
 }
 

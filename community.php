@@ -295,7 +295,7 @@ foreach ($members as $uid => $m) {
             'locked'           => $locked,
             'known'            => community_box_state($st) !== 'unknown',
             'duration'         => $locked ? community_locked_duration($st['created_at'] ?? null) : '',
-            'content'          => (string) ($d['box_content'] ?? ''),
+            'content_image'    => profileBoxImagePath($d['box_content'] ?? null) ?? '',
             'keyholder'        => $kh,
             'keyholder_uid'    => $khUid,
             'keyholder_avatar' => $khUid ? (string) ($members[$khUid]['avatar_path'] ?? '') : '',
@@ -506,11 +506,11 @@ if (!empty($_SESSION['id'])) {
                                 $filterState = $isLocked ? 'locked' : 'open';
                             }
 
-                            // One badge per currently locked box (with box content)
+                            // One badge per currently locked box
                             $lockedBadges = [];
                             foreach ($member['boxes'] as $bid) {
                                 if (community_is_effectively_locked($latestStatus[$bid] ?? null)) {
-                                    $lockedBadges[] = trim((string) ($boxDetails[$bid]['box_content'] ?? ''));
+                                    $lockedBadges[] = profileBoxImagePath($boxDetails[$bid]['box_content'] ?? null) ?? '';
                                 }
                             }
 
@@ -545,13 +545,13 @@ if (!empty($_SESSION['id'])) {
                             <?php if ($lockedBadges): ?>
                                 <span class="community-tile-badges">
                                     <?php foreach ($lockedBadges as $content): ?>
-                                        <span class="community-tile-badge" title="Locked<?= $content !== '' ? ': ' . htmlspecialchars($content, ENT_QUOTES, 'UTF-8') : '' ?>">
+                                        <span class="community-tile-badge" title="Locked contents">
                                             <svg class="community-tile-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                 <rect x="5" y="11" width="14" height="10" rx="2"></rect>
                                                 <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
                                             </svg>
                                             <?php if ($content !== ''): ?>
-                                                <span class="community-tile-badge-text"><?= htmlspecialchars($content, ENT_QUOTES, 'UTF-8') ?></span>
+                                                <img class="community-tile-content-image" src="/<?= htmlspecialchars($content, ENT_QUOTES, 'UTF-8') ?>" alt="" loading="lazy">
                                             <?php else: ?>
                                                 <span class="visually-hidden">Locked</span>
                                             <?php endif; ?>
@@ -616,6 +616,11 @@ if (!empty($_SESSION['id'])) {
     </div>
 </dialog>
 
+<dialog id="communityImageDialog" class="community-image-dialog" aria-label="Enlarged photo of locked contents">
+    <button type="button" class="community-image-dialog-close" aria-label="Close enlarged photo">&times;</button>
+    <img id="communityImageDialogImage" alt="Enlarged photo of locked contents">
+</dialog>
+
 <!-- HISTORY DIALOG -->
 <dialog id="historyDialog" class="modern-dialog history-dialog">
     <h3>History – <span id="historyBoxName"></span></h3>
@@ -677,6 +682,8 @@ const COMMUNITY_MEMBERS = <?= json_encode($dialogData, JSON_HEX_TAG | JSON_HEX_A
 // ---------- Member dialog ----------
 (function () {
     const dlg = document.getElementById('memberDialog');
+    const imageDlg = document.getElementById('communityImageDialog');
+    const imageDlgImage = document.getElementById('communityImageDialogImage');
     const stack = []; // uids visited via avatar clicks, for the Back button
     let current = null;
 
@@ -687,6 +694,12 @@ const COMMUNITY_MEMBERS = <?= json_encode($dialogData, JSON_HEX_TAG | JSON_HEX_A
         if (cls) n.className = cls;
         if (text !== undefined && text !== null) n.textContent = text;
         return n;
+    }
+
+    function showContentImage(path) {
+        if (!/^uploads\/box_details\/[a-z0-9][a-z0-9._-]{0,127}\.(?:jpe?g|png|webp)$/i.test(path)) return;
+        imageDlgImage.src = '/' + path;
+        imageDlg.showModal();
     }
 
     function avatar(src, size) {
@@ -806,7 +819,21 @@ const COMMUNITY_MEMBERS = <?= json_encode($dialogData, JSON_HEX_TAG | JSON_HEX_A
             top.appendChild(hb);
             card.appendChild(top);
 
-            if (b.locked && b.content) card.appendChild(el('div', 'md-box-content', '🔑 ' + b.content));
+            if (b.locked && b.content_image) {
+                const content = el('div', 'md-box-content');
+                content.appendChild(el('span', 'md-box-content-key', '🔑'));
+                const imageButton = el('button', 'md-box-content-image-button');
+                imageButton.type = 'button';
+                imageButton.setAttribute('aria-label', 'Enlarge photo of locked contents');
+                imageButton.addEventListener('click', function () { showContentImage(b.content_image); });
+                const image = el('img', 'md-box-content-image');
+                image.src = '/' + b.content_image;
+                image.alt = 'Photo of locked contents';
+                image.loading = 'lazy';
+                imageButton.appendChild(image);
+                content.appendChild(imageButton);
+                card.appendChild(content);
+            }
 
             if (b.locked && b.keyholder) {
                 const kh = el('div', 'md-box-kh');
@@ -859,6 +886,9 @@ const COMMUNITY_MEMBERS = <?= json_encode($dialogData, JSON_HEX_TAG | JSON_HEX_A
     });
 
     document.getElementById('mdClose').addEventListener('click', function () { dlg.close(); });
+    imageDlg.querySelector('.community-image-dialog-close').addEventListener('click', function () { imageDlg.close(); });
+    imageDlg.addEventListener('click', function (ev) { if (ev.target === imageDlg) imageDlg.close(); });
+    imageDlg.addEventListener('close', function () { imageDlgImage.removeAttribute('src'); });
     document.getElementById('mdShare').addEventListener('click', async function () {
         const member = current !== null ? COMMUNITY_MEMBERS[current] : null;
         if (!member) return;

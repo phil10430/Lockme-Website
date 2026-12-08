@@ -37,6 +37,71 @@ function profileAvatarUpload(int $userId): ?string
     return 'uploads/user_avatars/' . $name;
 }
 
+function profileBoxImageUpload(): ?string
+{
+    if (!isset($_FILES['box_image']) || $_FILES['box_image']['error'] === UPLOAD_ERR_NO_FILE) return null;
+    $file = $_FILES['box_image'];
+    if ($file['error'] !== UPLOAD_ERR_OK || $file['size'] > 500 * 1024 || !is_uploaded_file($file['tmp_name'])) {
+        throw new InvalidArgumentException('Photo upload failed or exceeds 500 KB.');
+    }
+
+    $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
+    $types = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+    $image = @getimagesize($file['tmp_name']);
+    if (!isset($types[$mime]) || $image === false || $image[0] > 512 || $image[1] > 512) {
+        throw new InvalidArgumentException('Upload a valid JPG, PNG or WebP image up to 512 x 512 pixels.');
+    }
+
+    $directory = dirname(__DIR__) . '/uploads/box_details/';
+    if (!is_dir($directory) && !mkdir($directory, 0755, true) && !is_dir($directory)) {
+        throw new RuntimeException('Photo upload directory could not be created.');
+    }
+
+    $name = bin2hex(random_bytes(16)) . '.' . $types[$mime];
+    if (!move_uploaded_file($file['tmp_name'], $directory . $name)) {
+        throw new RuntimeException('Could not save photo.');
+    }
+    return 'uploads/box_details/' . $name;
+}
+
+function profileBoxImagePath(?string $path): ?string
+{
+    if (!$path) return null;
+    $parts = parse_url(trim($path));
+    if ($parts === false) return null;
+
+    if (isset($parts['scheme'])) {
+        $requestHost = strtolower((string) parse_url('//' . ($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_HOST));
+        if (!in_array(strtolower($parts['scheme']), ['http', 'https'], true)
+            || $requestHost === ''
+            || strtolower($parts['host'] ?? '') !== $requestHost
+            || isset($parts['user'])
+            || isset($parts['pass'])) {
+            return null;
+        }
+    }
+
+    $relativePath = ltrim((string) ($parts['path'] ?? ''), '/');
+    if (!preg_match('~\Auploads/box_details/[A-Za-z0-9][A-Za-z0-9._-]{0,127}\.(?:jpe?g|png|webp)\z~iD', $relativePath)) return null;
+
+    $uploadDirectory = realpath(dirname(__DIR__) . '/uploads/box_details');
+    $imageFile = realpath(dirname(__DIR__) . '/' . $relativePath);
+    if ($uploadDirectory === false || $imageFile === false || !is_file($imageFile)
+        || !str_starts_with($imageFile, $uploadDirectory . DIRECTORY_SEPARATOR)) {
+        return null;
+    }
+
+    return $relativePath;
+}
+
+function profileDeleteOwnedBoxImage(?string $path): void
+{
+    $safePath = profileBoxImagePath($path);
+    if (!$safePath) return;
+    $file = dirname(__DIR__) . '/' . $safePath;
+    if (!unlink($file)) error_log('Could not delete old box photo: ' . $safePath);
+}
+
 function profileDeleteOwnedAvatar(?string $path): void
 {
     if (!$path || !str_starts_with($path, 'uploads/user_avatars/')) return;
