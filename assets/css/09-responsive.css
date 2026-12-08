@@ -64,6 +64,24 @@
 
     }
 
+    .top-right .nav-profile{
+
+        max-width:128px;
+
+        gap:6px;
+
+        padding:0 7px 0 3px;
+
+    }
+
+    .top-right .nav-profile-name{
+
+        max-width:78px;
+
+        font-size:12px;
+
+    }
+
     .logo img{
 
         height:32px;
