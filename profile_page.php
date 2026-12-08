@@ -71,6 +71,12 @@ $registeredBoxes = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     </svg>
                     <span id="profileVisibilityLabel"><?= $profileVisibility === 'public' ? 'Public' : 'Private' ?></span>
                 </span>
+                <label class="profile-visibility-switch">
+                    <span class="sr-only">Public profile</span>
+                    <input type="checkbox" id="profileVisibilityToggle" <?= $profileVisibility === 'public' ? 'checked' : '' ?>>
+                    <span class="profile-visibility-slider" aria-hidden="true"></span>
+                </label>
+                <span id="profileVisibilityMessage" class="profile-visibility-message" role="status" aria-live="polite" hidden></span>
             </div>
           <div class="settings-card-body profile-summary-body">
                 <?= profileRenderChips(profileBuildFacts($user)) ?>
@@ -635,6 +641,7 @@ $registeredBoxes = $stmt->fetchAll(PDO::FETCH_ASSOC);
 <dialog id="userDetailsDialog" class="modern-dialog profile-edit-dialog">
     <h3>Edit Profile</h3>
     <form id="userDetailsForm" enctype="multipart/form-data">
+        <input type="hidden" id="profileVisibilityValue" name="profile_visibility" value="<?= htmlspecialchars($profileVisibility, ENT_QUOTES, 'UTF-8') ?>">
 
         <div class="avatar-upload-row">
             <img id="userAvatarPreview" class="avatar-preview" alt="Profile avatar" src="<?= htmlspecialchars($user['avatar_path'] ?? '', ENT_QUOTES) ?>" style="<?= empty($user['avatar_path']) ? 'display:none;' : '' ?>">
@@ -676,18 +683,6 @@ $registeredBoxes = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 </div>
             </div>
         </fieldset>
-
-        <div class="profile-visibility-setting">
-            <div class="profile-visibility-info">
-                <label for="profileVisibilityToggle">Profile visibility</label>
-                <small>Allow other users to view your public profile.</small>
-            </div>
-            <label class="switch">
-                <input type="checkbox" id="profileVisibilityToggle" name="profile_visibility_toggle" value="1" <?= $profileVisibility === 'public' ? 'checked' : '' ?>>
-                <span class="slider round"></span>
-            </label>
-            <input type="hidden" id="profileVisibilityValue" name="profile_visibility" value="<?= htmlspecialchars($profileVisibility, ENT_QUOTES, 'UTF-8') ?>">
-        </div>
 
         <div id="userDetailsError" class="alert alert-danger" style="display:none"></div>
         <div class="dialog-actions">
@@ -1052,6 +1047,15 @@ window.remoteAccessConfig = <?= json_encode([
 .profile-visibility-badge { display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:20px; font-size:12px; font-weight:600; white-space:nowrap; }
 .profile-visibility-badge.is-public { color:#4ade80; background:rgba(74,222,128,.12); }
 .profile-visibility-badge.is-private { color:#fbbf24; background:rgba(251,191,36,.12); }
+.profile-visibility-switch { position:relative; display:inline-flex; align-self:center; width:38px; height:22px; flex-shrink:0; transform:translateY(3px); cursor:pointer; }
+.profile-visibility-switch input { position:absolute; inset:0; z-index:1; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+.profile-visibility-slider { position:absolute; inset:0; border-radius:20px; background:rgba(127,127,127,.45); transition:background .2s ease; }
+.profile-visibility-slider::before { content:''; position:absolute; top:3px; left:3px; width:16px; height:16px; border-radius:50%; background:#fff; transition:transform .2s ease; }
+.profile-visibility-switch input:checked + .profile-visibility-slider { background:#22a85a; }
+.profile-visibility-switch input:checked + .profile-visibility-slider::before { transform:translateX(16px); }
+.profile-visibility-switch input:focus-visible + .profile-visibility-slider { outline:2px solid #4ade80; outline-offset:2px; }
+.profile-visibility-switch input:disabled + .profile-visibility-slider { opacity:.55; cursor:wait; }
+.profile-visibility-message { flex-basis:100%; color:#f87171; font-size:11px; text-align:right; }
 
 .remote-shared-list, .remote-access-users { display:flex; flex-direction:column; gap:10px; }
 .remote-shared-item, .remote-access-user { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px; border-radius:10px; background:rgba(127,127,127,.07); }
@@ -1105,8 +1109,48 @@ window.remoteAccessConfig = <?= json_encode([
         hidden.value = visibility;
     }
 
-    toggle.addEventListener('change', function () {
-        hidden.value = toggle.checked ? 'public' : 'private';
+    const message = document.getElementById('profileVisibilityMessage');
+    toggle.addEventListener('change', async function () {
+        const previous = window.profileVisibility === 'public' ? 'public' : 'private';
+        const visibility = toggle.checked ? 'public' : 'private';
+        hidden.value = visibility;
+        toggle.disabled = true;
+        message.hidden = true;
+        message.textContent = '';
+
+        try {
+            const data = new FormData();
+            data.set('updateProfileVisibility', '1');
+            data.set('profile_visibility', visibility);
+            data.set('csrf_token', window.remoteAccessConfig?.csrfToken || '');
+            if (!window.remoteAccessConfig?.csrfToken) {
+                throw new Error('Could not verify the request. Please reload the page.');
+            }
+
+            const response = await fetch(location.href, {
+                method: 'POST',
+                body: data,
+                credentials: 'same-origin'
+            });
+            let result;
+            try {
+                result = await response.json();
+            } catch {
+                throw new Error('Server error (invalid response).');
+            }
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || 'Could not update profile visibility.');
+            }
+
+            window.updateProfileVisibilityBadge(visibility);
+        } catch (error) {
+            toggle.checked = previous === 'public';
+            hidden.value = previous;
+            message.textContent = error.message || 'Could not update profile visibility.';
+            message.hidden = false;
+        } finally {
+            toggle.disabled = false;
+        }
     });
     dialog.addEventListener('close', syncDialog);
     // showModal() triggers no native open event; watch the open attribute.

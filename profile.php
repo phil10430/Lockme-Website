@@ -20,6 +20,33 @@ if (empty($_SESSION['remote_access_csrf'])) {
 }
 $remoteAccessCsrf = $_SESSION['remote_access_csrf'];
 
+if (isset($_POST['updateProfileVisibility'])) {
+    if (!hash_equals($remoteAccessCsrf, (string)($_POST['csrf_token'] ?? ''))) {
+        profileJson(['success' => false, 'message' => 'Invalid security token.'], 403);
+    }
+
+    $visibility = (string)($_POST['profile_visibility'] ?? '');
+    if (!in_array($visibility, ['private', 'public'], true)) {
+        profileJson(['success' => false, 'message' => 'Invalid profile visibility.'], 400);
+    }
+
+    try {
+        $stmt = $pdo->prepare('UPDATE user_details SET profile_visibility = ? WHERE user_id = ?');
+        $stmt->execute([$visibility, $user_id]);
+        if ($stmt->rowCount() === 0) {
+            $stmt = $pdo->prepare('SELECT 1 FROM user_details WHERE user_id = ?');
+            $stmt->execute([$user_id]);
+            if (!$stmt->fetchColumn()) {
+                profileJson(['success' => false, 'message' => 'Profile not found.'], 404);
+            }
+        }
+        profileJson(['success' => true, 'profile_visibility' => $visibility]);
+    } catch (Throwable $e) {
+        error_log($e->getMessage());
+        profileJson(['success' => false, 'message' => 'Could not update profile visibility.'], 500);
+    }
+}
+
 if (isset($_POST['grantRemoteAccess'], $_POST['boxId'], $_POST['username']) ||
     isset($_POST['revokeRemoteAccess'], $_POST['boxId'], $_POST['targetUserId'])) {
     if (!hash_equals($remoteAccessCsrf, (string)($_POST['csrf_token'] ?? ''))) {
