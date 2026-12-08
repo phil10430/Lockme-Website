@@ -611,6 +611,21 @@ if (!empty($_SESSION['id'])) {
 
 <!-- MEMBER DIALOG (filled by JS) -->
 <dialog id="memberDialog" class="member-dialog" aria-labelledby="mdName">
+    <div class="md-top-actions">
+        <nav id="mdSocialSection" class="md-top-socials" aria-label="Social profiles" hidden>
+            <div id="mdSocials" class="md-socials"></div>
+        </nav>
+        <button type="button" class="md-icon-btn md-share-btn" id="mdShare" title="Share profile" aria-label="Share profile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="18" cy="5" r="3"></circle>
+                <circle cx="6" cy="12" r="3"></circle>
+                <circle cx="18" cy="19" r="3"></circle>
+                <path d="m8.6 10.5 6.8-4"></path>
+                <path d="m8.6 13.5 6.8 4"></path>
+            </svg>
+        </button>
+    </div>
+
     <div class="md-head">
         <div id="mdAvatar" class="md-avatar"></div>
         <h2 id="mdName" class="md-name"></h2>
@@ -618,11 +633,6 @@ if (!empty($_SESSION['id'])) {
     </div>
 
     <div id="mdFacts" class="pv-chips md-chips" hidden></div>
-
-    <section id="mdSocialSection" class="md-section" hidden>
-        <h3 class="md-section-title">Social</h3>
-        <div id="mdSocials" class="md-socials"></div>
-    </section>
 
     <div id="mdExtra"></div>
 
@@ -637,15 +647,6 @@ if (!empty($_SESSION['id'])) {
     </section>
 
     <div class="md-actions">
-        <button type="button" class="md-icon-btn md-share-btn" id="mdShare" title="Share profile" aria-label="Share profile">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="18" cy="5" r="3"></circle>
-                <circle cx="6" cy="12" r="3"></circle>
-                <circle cx="18" cy="19" r="3"></circle>
-                <path d="m8.6 10.5 6.8-4"></path>
-                <path d="m8.6 13.5 6.8 4"></path>
-            </svg>
-        </button>
         <span id="mdShareMessage" class="md-share-message" role="status" aria-live="polite"></span>
         <button type="button" class="btn-modern" id="mdBack" hidden>Back</button>
         <button type="button" class="btn-modern" id="mdClose">Close</button>
@@ -896,8 +897,20 @@ const COMMUNITY_MEMBERS = <?= json_encode($dialogData, JSON_HEX_TAG | JSON_HEX_A
         Object.keys(m.socials || {}).forEach(function (label) {
             const url = m.socials[label];
             if (url && url.indexOf('https://') === 0) {
-                const a = el('a', 'md-social', label);
+                const isInstagram = label === 'Instagram';
+                const isX = label === 'X';
+                const hasIcon = isInstagram || isX;
+                const a = el('a', 'md-social' + (isInstagram ? ' md-social-instagram' : '') + (isX ? ' md-social-x' : ''), hasIcon ? undefined : label);
                 a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+                if (isInstagram) {
+                    a.title = 'Instagram';
+                    a.setAttribute('aria-label', 'Instagram profile');
+                    a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.8" r="1.2" fill="currentColor" stroke="none"></circle></svg>';
+                } else if (isX) {
+                    a.title = 'X';
+                    a.setAttribute('aria-label', 'X profile');
+                    a.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.6 5.5 22H2.4l7.3-8.4L1.8 2h6.5l4.5 6.8L18.9 2Zm-1.1 18h1.7L7.3 3.9H5.5L17.8 20Z"></path></svg>';
+                }
                 soc.appendChild(a);
                 any = true;
             }
