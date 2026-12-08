@@ -616,11 +616,6 @@ if (!empty($_SESSION['id'])) {
     </div>
 </dialog>
 
-<dialog id="communityImageDialog" class="community-image-dialog" aria-label="Enlarged photo of locked contents">
-    <button type="button" class="community-image-dialog-close" aria-label="Close enlarged photo">&times;</button>
-    <img id="communityImageDialogImage" alt="Enlarged photo of locked contents">
-</dialog>
-
 <!-- HISTORY DIALOG -->
 <dialog id="historyDialog" class="modern-dialog history-dialog">
     <h3>History – <span id="historyBoxName"></span></h3>
@@ -682,8 +677,6 @@ const COMMUNITY_MEMBERS = <?= json_encode($dialogData, JSON_HEX_TAG | JSON_HEX_A
 // ---------- Member dialog ----------
 (function () {
     const dlg = document.getElementById('memberDialog');
-    const imageDlg = document.getElementById('communityImageDialog');
-    const imageDlgImage = document.getElementById('communityImageDialogImage');
     const stack = []; // uids visited via avatar clicks, for the Back button
     let current = null;
 
@@ -694,12 +687,6 @@ const COMMUNITY_MEMBERS = <?= json_encode($dialogData, JSON_HEX_TAG | JSON_HEX_A
         if (cls) n.className = cls;
         if (text !== undefined && text !== null) n.textContent = text;
         return n;
-    }
-
-    function showContentImage(path) {
-        if (!/^uploads\/box_details\/[a-z0-9][a-z0-9._-]{0,127}\.(?:jpe?g|png|webp)$/i.test(path)) return;
-        imageDlgImage.src = '/' + path;
-        imageDlg.showModal();
     }
 
     function avatar(src, size) {
@@ -821,17 +808,11 @@ const COMMUNITY_MEMBERS = <?= json_encode($dialogData, JSON_HEX_TAG | JSON_HEX_A
 
             if (b.locked && b.content_image) {
                 const content = el('div', 'md-box-content');
-                content.appendChild(el('span', 'md-box-content-key', '🔑'));
-                const imageButton = el('button', 'md-box-content-image-button');
-                imageButton.type = 'button';
-                imageButton.setAttribute('aria-label', 'Enlarge photo of locked contents');
-                imageButton.addEventListener('click', function () { showContentImage(b.content_image); });
                 const image = el('img', 'md-box-content-image');
                 image.src = '/' + b.content_image;
                 image.alt = 'Photo of locked contents';
                 image.loading = 'lazy';
-                imageButton.appendChild(image);
-                content.appendChild(imageButton);
+                content.appendChild(image);
                 card.appendChild(content);
             }
 
@@ -886,9 +867,6 @@ const COMMUNITY_MEMBERS = <?= json_encode($dialogData, JSON_HEX_TAG | JSON_HEX_A
     });
 
     document.getElementById('mdClose').addEventListener('click', function () { dlg.close(); });
-    imageDlg.querySelector('.community-image-dialog-close').addEventListener('click', function () { imageDlg.close(); });
-    imageDlg.addEventListener('click', function (ev) { if (ev.target === imageDlg) imageDlg.close(); });
-    imageDlg.addEventListener('close', function () { imageDlgImage.removeAttribute('src'); });
     document.getElementById('mdShare').addEventListener('click', async function () {
         const member = current !== null ? COMMUNITY_MEMBERS[current] : null;
         if (!member) return;

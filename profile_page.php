@@ -178,36 +178,11 @@ $registeredBoxes = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                     <?php endif; ?>
 
 
-                                    <!-- =====================================================
-                                        BOX CONTENT / KEY
-                                    ====================================================== -->
+                                    <!-- BOX CONTENT PHOTO -->
 
                                     <?php if ($d && ($boxContentImage = profileBoxImagePath($d['box_content'] ?? null))): ?>
 
                                         <div class="box-content-tag">
-
-                                            <svg
-                                                viewBox="0 0 24 24"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                stroke-width="1.8"
-                                                stroke-linecap="round"
-                                                stroke-linejoin="round"
-                                                aria-hidden="true">
-
-                                                <circle
-                                                    cx="7.5"
-                                                    cy="15.5"
-                                                    r="5.5">
-                                                </circle>
-
-                                                <path d="m21 2-9.6 9.6"></path>
-                                                <path d="m15.5 7.5 3 3"></path>
-                                                <path d="m18.5 4.5 3 3"></path>
-
-                                            </svg>
-
-
                                             <img class="box-content-thumbnail" src="/<?= htmlspecialchars($boxContentImage, ENT_QUOTES, 'UTF-8') ?>" alt="Photo of locked contents" loading="lazy">
 
                                         </div>
@@ -320,9 +295,8 @@ $registeredBoxes = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
                                         <!-- Box Details -->
                                         <button type="button" class="box-icon-btn"
-                                        title="<?= $isLocked ? 'Photo can only be changed while the box is open' : 'Upload a photo of what is locked' ?>"
-                                        aria-label="Upload a photo of what is locked"
-                                        <?= $isLocked ? 'disabled style="opacity:.4;cursor:not-allowed;"' : '' ?>
+                                        title="Upload or change the photo of what is locked"
+                                        aria-label="Upload or change the photo of what is locked"
                                         onclick="openBoxDetailsDialog('<?= htmlspecialchars($bid) ?>')">
 
                                             <svg
@@ -446,12 +420,6 @@ $registeredBoxes = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
                                     <?php if ($sharedDetails && ($sharedContentImage = profileBoxImagePath($sharedDetails['box_content'] ?? null))): ?>
                                         <div class="box-content-tag">
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                <circle cx="7.5" cy="15.5" r="5.5"></circle>
-                                                <path d="m21 2-9.6 9.6"></path>
-                                                <path d="m15.5 7.5 3 3"></path>
-                                                <path d="m18.5 4.5 3 3"></path>
-                                            </svg>
                                             <img class="box-content-thumbnail" src="/<?= htmlspecialchars($sharedContentImage, ENT_QUOTES, 'UTF-8') ?>" alt="Photo of locked contents" loading="lazy">
                                         </div>
                                     <?php endif; ?>

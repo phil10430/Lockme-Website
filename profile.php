@@ -134,7 +134,7 @@ if (isset($_POST['removeBox'])) {
 }
 
 // =========================================================
-// SAVE BOX DETAILS (only while box is open; keyholder is set automatically)
+// SAVE BOX PHOTO (owner only; keyholder is set automatically)
 // =========================================================
 if (isset($_POST['saveBoxDetails'])) {
     $boxId = trim((string)($_POST['boxId'] ?? ''));
@@ -149,23 +149,31 @@ if (isset($_POST['saveBoxDetails'])) {
         $stmt->execute([$user_id, $boxId]);
         if (!$stmt->fetchColumn()) profileJson(['success' => false, 'message' => 'Box not found.'], 403);
 
-        $stmt = $pdo->prepare('SELECT lock_status, open_time, protection_level_timer FROM box_data_actual WHERE box_id = ? ORDER BY id DESC LIMIT 1');
-        $stmt->execute([$boxId]);
-        $current = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
-        if (is_effectively_locked($current))
-            profileJson(['success' => false, 'message' => 'Box details can only be changed while the box is open.'], 409);
-
         $stmt = $pdo->prepare('SELECT box_content FROM box_details WHERE box_id = ?');
         $stmt->execute([$boxId]);
         $oldImage = profileBoxImagePath($stmt->fetchColumn() ?: null);
         $newImage = profileBoxImageUpload();
         $removeImage = (string)($_POST['remove_box_image'] ?? '') === '1';
         $contentImage = $newImage ?? ($removeImage ? null : $oldImage);
+        $oldImageReferencedElsewhere = false;
+        if ($oldImage !== null && $oldImage !== $contentImage) {
+            $stmt = $pdo->prepare('SELECT box_content FROM box_details WHERE box_id <> ? AND box_content IS NOT NULL');
+            $stmt->execute([$boxId]);
+            foreach ($stmt->fetchAll(PDO::FETCH_COLUMN) as $storedImage) {
+                $storedPath = parse_url((string)$storedImage, PHP_URL_PATH);
+                if (is_string($storedPath) && ltrim($storedPath, '/') === $oldImage) {
+                    $oldImageReferencedElsewhere = true;
+                    break;
+                }
+            }
+        }
 
         $stmt = $pdo->prepare("INSERT INTO box_details (box_id, keyholder, box_content) VALUES (?, '', ?)
                                ON DUPLICATE KEY UPDATE box_content = VALUES(box_content)");
         $stmt->execute([$boxId, $contentImage]);
-        if ($oldImage !== null && $oldImage !== $contentImage) profileDeleteOwnedBoxImage($oldImage);
+        if ($oldImage !== null && $oldImage !== $contentImage && !$oldImageReferencedElsewhere) {
+            profileDeleteOwnedBoxImage($oldImage);
+        }
         profileJson(['success' => true]);
     } catch (Throwable $e) {
         if ($newImage !== null) profileDeleteOwnedBoxImage($newImage);
