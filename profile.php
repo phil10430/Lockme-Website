@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/includes/config.php';
+require_once __DIR__ . '/includes/legal_controller.php';
 require_once __DIR__ . '/includes/profile_helpers.php';
 require_once __DIR__ . '/includes/profile_fields.php';
 require_once __DIR__ . '/includes/profile_view.php';
@@ -29,19 +30,37 @@ if (isset($_POST['updateProfileVisibility'])) {
     if (!in_array($visibility, ['private', 'public'], true)) {
         profileJson(['success' => false, 'message' => 'Invalid profile visibility.'], 400);
     }
+    if ($visibility === 'public' && (string)($_POST['consent_public'] ?? '') !== '1') {
+        profileJson(['success' => false, 'message' => 'Please confirm that you consent to making your profile public.'], 400);
+    }
 
     try {
-        $stmt = $pdo->prepare('UPDATE user_details SET profile_visibility = ? WHERE user_id = ?');
-        $stmt->execute([$visibility, $user_id]);
-        if ($stmt->rowCount() === 0) {
-            $stmt = $pdo->prepare('SELECT 1 FROM user_details WHERE user_id = ?');
+        $pdo->beginTransaction();
+        $stmt = $pdo->prepare('SELECT profile_visibility FROM user_details WHERE user_id = ? FOR UPDATE');
+        $stmt->execute([$user_id]);
+        if ($stmt->fetchColumn() === false) {
+            $stmt = $pdo->prepare("INSERT INTO user_details (user_id, profile_visibility) VALUES (?, 'private')");
             $stmt->execute([$user_id]);
-            if (!$stmt->fetchColumn()) {
-                profileJson(['success' => false, 'message' => 'Profile not found.'], 404);
-            }
         }
+
+        if ($visibility === 'public') {
+            $stmt = $pdo->prepare("UPDATE user_details
+                                   SET profile_visibility = 'public',
+                                       consent_public_at = NOW(),
+                                       consent_special_at = NOW(),
+                                       consent_version = ?
+                                   WHERE user_id = ?");
+            $stmt->execute([LEGAL_POLICY_DATE, $user_id]);
+        } else {
+            $stmt = $pdo->prepare("UPDATE user_details
+                                   SET profile_visibility = 'private', consent_public_at = NULL
+                                   WHERE user_id = ?");
+            $stmt->execute([$user_id]);
+        }
+        $pdo->commit();
         profileJson(['success' => true, 'profile_visibility' => $visibility]);
     } catch (Throwable $e) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
         error_log($e->getMessage());
         profileJson(['success' => false, 'message' => 'Could not update profile visibility.'], 500);
     }
@@ -215,6 +234,11 @@ if (isset($_POST['saveUserDetails'])) {
     $fieldError = null;
     $fields = profileCollectFields($_POST['profile'] ?? [], $fieldError);
     if ($fieldError !== null) profileJson(['success' => false, 'message' => $fieldError], 400);
+    $consentSpecial = (string)($_POST['consent_special'] ?? '') === '1';
+    $hasProfileFields = count(array_filter($fields, static fn($value): bool => $value !== null && $value !== '')) > 0;
+    if ($hasProfileFields && !$consentSpecial) {
+        profileJson(['success' => false, 'message' => 'Please consent to processing the profile information you choose to provide.'], 400);
+    }
 
     $newAvatar = null;
     try {
@@ -247,7 +271,6 @@ if (isset($_POST['saveUserDetails'])) {
             'social_instagram'  => $socialI ?: null,
             'social_bluesky'    => $socialB ?: null,
             'birth_date'        => $birth ?: null,
-            'profile_visibility'=> $visibility,
             'avatar_path'       => $newAvatar,
         ] + $fields;
 
@@ -262,6 +285,28 @@ if (isset($_POST['saveUserDetails'])) {
         ));
         $stmt = $pdo->prepare("INSERT INTO user_details ($insert) VALUES ($holders) ON DUPLICATE KEY UPDATE $updates");
         $stmt->execute(array_merge([$user_id], array_values($cols)));
+
+        if ($consentSpecial) {
+            $stmt = $pdo->prepare('UPDATE user_details
+                                   SET consent_special_at = CASE
+                                           WHEN consent_special_at IS NULL
+                                             OR consent_version IS NULL
+                                             OR consent_version <> ? THEN NOW()
+                                           ELSE consent_special_at
+                                       END,
+                                       consent_version = ?
+                                   WHERE user_id = ?');
+            $stmt->execute([LEGAL_POLICY_DATE, LEGAL_POLICY_DATE, $user_id]);
+        } else {
+            $stmt = $pdo->prepare('UPDATE user_details
+                                   SET consent_special_at = NULL,
+                                       consent_version = CASE
+                                           WHEN consent_public_at IS NULL THEN NULL
+                                           ELSE consent_version
+                                       END
+                                   WHERE user_id = ?');
+            $stmt->execute([$user_id]);
+        }
 
         $pdo->commit();
         $_SESSION['username'] = $newUsername;
@@ -282,7 +327,8 @@ if (isset($_POST['saveUserDetails'])) {
 // =========================================================
 $stmt = $pdo->prepare(
     'SELECT u.username, u.email, u.created_at,
-            d.avatar_path, d.social_x, d.social_instagram, d.social_bluesky, d.birth_date, d.profile_visibility, '
+            d.avatar_path, d.social_x, d.social_instagram, d.social_bluesky, d.birth_date, d.profile_visibility,
+            d.consent_special_at, d.consent_version, '
     . profileFieldColumnsSql('d') . '
      FROM users u LEFT JOIN user_details d ON d.user_id = u.id WHERE u.id = ?'
 );
@@ -319,9 +365,61 @@ if (isset($_POST['deleteAccount'])) {
     $stmt = $pdo->prepare('SELECT password FROM users WHERE id=?'); $stmt->execute([$user_id]); $hash = $stmt->fetchColumn();
     if (!$hash || !password_verify((string)($_POST['delete_password'] ?? ''), $hash)) $errors['delete'] = 'Password is incorrect.';
     else {
-        $pdo->prepare('DELETE FROM users WHERE id=?')->execute([$user_id]);
-        session_destroy();
-        header('Location: index.php'); exit;
+        $avatarToDelete = null;
+        $accountDeleted = false;
+        try {
+            $pdo->beginTransaction();
+
+            $stmt = $pdo->prepare('SELECT avatar_path FROM user_details WHERE user_id = ? FOR UPDATE');
+            $stmt->execute([$user_id]);
+            $avatarToDelete = $stmt->fetchColumn() ?: null;
+
+            $stmt = $pdo->prepare('SELECT box_id FROM user_boxes WHERE user_id = ? FOR UPDATE');
+            $stmt->execute([$user_id]);
+            $ownedBoxIds = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+            $stmt = $pdo->prepare('DELETE FROM box_permissions WHERE user_id = ? OR granted_by = ?');
+            $stmt->execute([$user_id, $user_id]);
+            $stmt = $pdo->prepare('DELETE FROM box_permissions WHERE box_id = ?');
+            foreach ($ownedBoxIds as $boxId) {
+                $stmt->execute([$boxId]);
+            }
+
+            $stmt = $pdo->prepare("UPDATE box_details
+                                   SET keyholder = '', keyholder_user_id = NULL
+                                   WHERE keyholder_user_id = ?
+                                      OR (keyholder_user_id IS NULL AND keyholder = ?)");
+            $stmt->execute([$user_id, $username]);
+            $stmt = $pdo->prepare("UPDATE box_details
+                                   SET pending_keyholder = NULL,
+                                       pending_keyholder_user_id = NULL,
+                                       pending_keyholder_at = NULL
+                                   WHERE pending_keyholder_user_id = ?
+                                      OR (pending_keyholder_user_id IS NULL AND pending_keyholder = ?)");
+            $stmt->execute([$user_id, $username]);
+
+            // History contains box IDs but no user ID; removing this mapping anonymizes its owner link.
+            $pdo->prepare('DELETE FROM user_boxes WHERE user_id = ?')->execute([$user_id]);
+            $pdo->prepare('DELETE FROM user_details WHERE user_id = ?')->execute([$user_id]);
+            $pdo->prepare('DELETE FROM users WHERE id = ?')->execute([$user_id]);
+            $pdo->commit();
+            $accountDeleted = true;
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            error_log($e->getMessage());
+            $errors['delete'] = 'Could not delete the account. Please try again later.';
+        }
+
+        if ($accountDeleted) {
+            try {
+                profileDeleteOwnedAvatar($avatarToDelete);
+            } catch (Throwable $e) {
+                error_log('Account avatar cleanup failed: ' . $e->getMessage());
+            }
+            session_destroy();
+            header('Location: index.php');
+            exit;
+        }
     }
 }
 

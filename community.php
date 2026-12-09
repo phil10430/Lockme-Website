@@ -615,6 +615,7 @@ if (!empty($_SESSION['id'])) {
         <nav id="mdSocialSection" class="md-top-socials" aria-label="Social profiles" hidden>
             <div id="mdSocials" class="md-socials"></div>
         </nav>
+        <span class="md-action-divider" aria-hidden="true"></span>
         <button type="button" class="md-icon-btn md-share-btn" id="mdShare" title="Share profile" aria-label="Share profile">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="18" cy="5" r="3"></circle>
@@ -622,6 +623,12 @@ if (!empty($_SESSION['id'])) {
                 <circle cx="18" cy="19" r="3"></circle>
                 <path d="m8.6 10.5 6.8-4"></path>
                 <path d="m8.6 13.5 6.8 4"></path>
+            </svg>
+        </button>
+        <span class="md-action-divider" aria-hidden="true"></span>
+        <button type="button" class="md-icon-btn md-close-btn" id="mdClose" title="Close profile" aria-label="Close profile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="m6 6 12 12M18 6 6 18"></path>
             </svg>
         </button>
     </div>
@@ -646,11 +653,10 @@ if (!empty($_SESSION['id'])) {
         <div id="mdBoxes" class="md-list"></div>
     </section>
 
-    <div class="md-actions">
-        <span id="mdShareMessage" class="md-share-message" role="status" aria-live="polite"></span>
+    <div class="md-actions" id="mdActions" hidden>
         <button type="button" class="btn-modern" id="mdBack" hidden>Back</button>
-        <button type="button" class="btn-modern" id="mdClose">Close</button>
     </div>
+    <span id="mdShareMessage" class="md-share-message" role="status" aria-live="polite"></span>
 </dialog>
 
 <!-- HISTORY DIALOG -->
@@ -918,6 +924,7 @@ const COMMUNITY_MEMBERS = <?= json_encode($dialogData, JSON_HEX_TAG | JSON_HEX_A
         document.getElementById('mdSocialSection').hidden = !any;
 
         document.getElementById('mdBack').hidden = stack.length === 0;
+        document.getElementById('mdActions').hidden = stack.length === 0;
         document.getElementById('mdShareMessage').textContent = '';
         dlg.scrollTop = 0;
 

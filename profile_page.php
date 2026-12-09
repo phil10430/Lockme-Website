@@ -11,12 +11,21 @@ require_once __DIR__ . '/templates/header.php';
 
 $username = $user['username'];
 $profileVisibility = (($user['profile_visibility'] ?? 'private') === 'public') ? 'public' : 'private';
+$specialConsentCurrent = !empty($user['consent_special_at'])
+    && (string)($user['consent_version'] ?? '') === LEGAL_POLICY_DATE;
 $stmt = $pdo->prepare('SELECT pro_version FROM users WHERE id=?');
 $stmt->execute([$user_id]);
 $proVersion = (bool)$stmt->fetchColumn();
 $stmt = $pdo->prepare('SELECT box_id, registered_at FROM user_boxes WHERE user_id=? ORDER BY registered_at DESC');
 $stmt->execute([$user_id]);
 $registeredBoxes = $stmt->fetchAll(PDO::FETCH_ASSOC);
+usort($registeredBoxes, static function (array $a, array $b) use ($boxActual): int {
+    $aLocked = !empty($boxActual[(string) $a['box_id']]['effectively_locked']);
+    $bLocked = !empty($boxActual[(string) $b['box_id']]['effectively_locked']);
+
+    if ($aLocked !== $bLocked) return $aLocked ? -1 : 1;
+    return strcmp((string) ($b['registered_at'] ?? ''), (string) ($a['registered_at'] ?? ''));
+});
 ?>
 
 <div class="settings-wrapper">
@@ -88,7 +97,15 @@ $registeredBoxes = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     <input type="checkbox" id="profileVisibilityToggle" <?= $profileVisibility === 'public' ? 'checked' : '' ?>>
                     <span class="profile-visibility-slider" aria-hidden="true"></span>
                 </label>
-                <button type="button" class="btn-modern profile-share-button" onclick="openProfileShareDialog()">Share profile</button>
+                <button type="button" class="btn-modern profile-share-button" onclick="openProfileShareDialog()" title="Share profile" aria-label="Share profile">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="18" cy="5" r="3"></circle>
+                        <circle cx="6" cy="12" r="3"></circle>
+                        <circle cx="18" cy="19" r="3"></circle>
+                        <path d="m8.6 10.5 6.8-4"></path>
+                        <path d="m8.6 13.5 6.8 4"></path>
+                    </svg>
+                </button>
                 <span id="profileVisibilityMessage" class="profile-visibility-message" role="status" aria-live="polite" hidden></span>
             </div>
           <div class="settings-card-body profile-summary-body">
@@ -572,12 +589,34 @@ $registeredBoxes = $stmt->fetchAll(PDO::FETCH_ASSOC);
             </div>
         </fieldset>
 
+        <div class="consent-notice">
+            <p>Profile fields may contain sensitive information, such as interests or preferences. These fields are optional.</p>
+            <label>
+                <input type="checkbox" name="consent_special" value="1" <?= $specialConsentCurrent ? 'checked' : '' ?>>
+                <span>I explicitly consent to processing the sensitive profile information I choose to provide.</span>
+            </label>
+        </div>
+
         <div id="userDetailsError" class="alert alert-danger" style="display:none"></div>
         <div class="dialog-actions">
             <button type="button" class="btn-modern" onclick="document.getElementById('userDetailsDialog').close()">Cancel</button>
             <button type="submit" class="btn-modern">Save</button>
         </div>
     </form>
+</dialog>
+
+<dialog id="publicConsentDialog" class="modern-dialog" aria-labelledby="publicConsentTitle">
+    <h3 id="publicConsentTitle">Make your profile public?</h3>
+    <p>Your profile and the details you choose to share may be visible to anyone, including people without an account. You can switch back to Private at any time.</p>
+    <label class="public-consent-check">
+        <input type="checkbox" id="acceptPublicConsent">
+        <span>I consent to publishing my profile, including sensitive profile details, on the public community.</span>
+    </label>
+    <p id="publicConsentError" class="public-consent-error" role="alert" hidden>Please check the consent box to continue.</p>
+    <div class="dialog-actions">
+        <button type="button" class="btn-modern" id="cancelPublicConsent">Cancel</button>
+        <button type="button" class="btn-modern" id="confirmPublicConsent" disabled>Make Public</button>
+    </div>
 </dialog>
 
 <!-- =========================
@@ -939,7 +978,14 @@ window.remoteAccessConfig = <?= json_encode([
 
 <style>
 .profile-heading { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
-.profile-share-button { flex:0 0 auto; width:auto; margin-left:auto; padding:6px 12px; font-size:12px; letter-spacing:0; text-transform:none; white-space:nowrap; }
+.profile-share-button { display:inline-flex; flex:0 0 36px; align-items:center; justify-content:center; width:36px; height:36px; margin-left:auto; padding:0; border-radius:50%; }
+.profile-share-button svg { width:18px; height:18px; }
+.profile-share-button:focus-visible { outline:2px solid #4ade80; outline-offset:3px; }
+.consent-notice { margin:18px 0; padding:14px; border:1px solid rgba(255,255,255,.1); border-radius:12px; background:rgba(255,255,255,.035); text-align:left; }
+.consent-notice p { margin:0 0 10px; color:var(--secondary-color); font-size:12px; }
+.consent-notice label, .public-consent-check { display:flex; align-items:flex-start; gap:9px; font-size:13px; line-height:1.5; }
+.consent-notice input, .public-consent-check input { flex:0 0 auto; margin-top:4px; }
+.public-consent-error { color:#f87171; font-size:12px; }
 .profile-visibility-badge { display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:20px; font-size:12px; font-weight:600; white-space:nowrap; }
 .profile-visibility-badge.is-public { color:#4ade80; background:rgba(74,222,128,.12); }
 .profile-visibility-badge.is-private { color:#fbbf24; background:rgba(251,191,36,.12); }
@@ -1006,9 +1052,13 @@ window.remoteAccessConfig = <?= json_encode([
     }
 
     const message = document.getElementById('profileVisibilityMessage');
-    toggle.addEventListener('change', async function () {
+    const publicConsentDialog = document.getElementById('publicConsentDialog');
+    const publicConsentCheckbox = document.getElementById('acceptPublicConsent');
+    const publicConsentConfirm = document.getElementById('confirmPublicConsent');
+    const publicConsentError = document.getElementById('publicConsentError');
+
+    async function saveVisibility(visibility, consentPublic) {
         const previous = window.profileVisibility === 'public' ? 'public' : 'private';
-        const visibility = toggle.checked ? 'public' : 'private';
         hidden.value = visibility;
         toggle.disabled = true;
         message.hidden = true;
@@ -1019,6 +1069,7 @@ window.remoteAccessConfig = <?= json_encode([
             data.set('updateProfileVisibility', '1');
             data.set('profile_visibility', visibility);
             data.set('csrf_token', window.remoteAccessConfig?.csrfToken || '');
+            if (consentPublic) data.set('consent_public', '1');
             if (!window.remoteAccessConfig?.csrfToken) {
                 throw new Error('Could not verify the request. Please reload the page.');
             }
@@ -1047,6 +1098,37 @@ window.remoteAccessConfig = <?= json_encode([
         } finally {
             toggle.disabled = false;
         }
+    }
+
+    toggle.addEventListener('change', function () {
+        const visibility = toggle.checked ? 'public' : 'private';
+        if (visibility === 'public') {
+            toggle.checked = false;
+            hidden.value = window.profileVisibility;
+            publicConsentCheckbox.checked = false;
+            publicConsentConfirm.disabled = true;
+            publicConsentError.hidden = true;
+            publicConsentDialog.showModal();
+            return;
+        }
+        saveVisibility('private', false);
+    });
+
+    publicConsentCheckbox.addEventListener('change', function () {
+        publicConsentConfirm.disabled = !publicConsentCheckbox.checked;
+        publicConsentError.hidden = true;
+    });
+    document.getElementById('cancelPublicConsent').addEventListener('click', function () {
+        publicConsentDialog.close();
+    });
+    publicConsentDialog.addEventListener('close', syncDialog);
+    publicConsentConfirm.addEventListener('click', async function () {
+        if (!publicConsentCheckbox.checked) {
+            publicConsentError.hidden = false;
+            return;
+        }
+        publicConsentDialog.close();
+        await saveVisibility('public', true);
     });
     dialog.addEventListener('close', syncDialog);
     // showModal() triggers no native open event; watch the open attribute.

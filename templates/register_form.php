@@ -1,5 +1,11 @@
 <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="post">
 
+    <?php if (!empty($errors['general'])): ?>
+        <div class="alert alert-danger" role="alert">
+            <?php echo htmlspecialchars($errors['general'], ENT_QUOTES, 'UTF-8'); ?>
+        </div>
+    <?php endif; ?>
+
     <div class="form-group" style="margin-bottom:20px;">
         <input type="text" name="username"
             class="form-control clean-input <?php echo (!empty($errors['username'])) ? 'is-invalid' : ''; ?>"
@@ -38,10 +44,10 @@
 
     <div class="form-group" style="margin-bottom:20px;">
         <label style="color:var(--primary-color); font-size:13px; display:flex; gap:8px; align-items:flex-start;">
-            <input type="checkbox" name="accept_terms" id="accept-terms" required style="margin-top:3px; flex-shrink:0;">
-            <span>I agree to the 
-                <a href="/legal/terms.php" target="_blank" style="color:var(--primary-color); opacity:0.7;">Terms of Service</a> and 
-                <a href="/legal/privacy.php" target="_blank" style="color:var(--primary-color); opacity:0.7;">Privacy Policy</a>.
+            <input type="checkbox" name="accept_terms" id="accept-terms" value="1" required style="margin-top:3px; flex-shrink:0;">
+            <span>I am 18+ and accept the
+                <a href="/legal/privacy.php" target="_blank" rel="noopener noreferrer" style="color:var(--primary-color); opacity:0.7;">Privacy Policy</a> and
+                <a href="/legal/terms.php" target="_blank" rel="noopener noreferrer" style="color:var(--primary-color); opacity:0.7;">Terms</a>.
             </span>
         </label>
         <?php if (!empty($errors['terms'])): ?>

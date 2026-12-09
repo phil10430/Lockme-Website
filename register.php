@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/vendor/autoload.php';
 require_once __DIR__ . '/includes/config.php';
+require_once __DIR__ . '/includes/legal_controller.php';
 require_once __DIR__ . '/includes/helper_functions.php';
 
 use PHPMailer\PHPMailer\PHPMailer;
@@ -57,8 +58,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 
     // 🔹 Terms prüfen
-    if (!isset($_POST['accept_terms'])) {
-        $errors['terms'] = 'Please accept the Terms of Service.';
+    if (($_POST['accept_terms'] ?? '') !== '1') {
+        $errors['terms'] = 'Please confirm that you are 18+ and accept the Privacy Policy and Terms.';
     }
 
     // ✅ Wenn keine Fehler → User anlegen
@@ -66,111 +67,79 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         $hash = password_hash($password, PASSWORD_DEFAULT);
         $token = bin2hex(random_bytes(32));
+        $accountCreated = false;
 
-        $stmt = $pdo->prepare("
-            INSERT INTO users (
-                username,
-                email,
-                password,
-                email_verified,
-                verification_token
-            )
-            VALUES (?, ?, ?, 0, ?)
-        ");
-
-        $stmt->execute([
-            $username,
-            $email,
-            $hash,
-            $token
-        ]);
-
-        // 🔗 Bestätigungslink
-        $verify_link = "https://lockmebox.com/verify_email.php?token=" . urlencode($token);
-
-        // 👤 Sicherer Username für HTML-Mail
-        $username_safe = htmlspecialchars(
-            $username,
-            ENT_QUOTES,
-            'UTF-8'
-        );
-
-        // 📧 E-Mail Template laden
-        ob_start();
-
-        include __DIR__ . "/templates/email_verify.php";
-
-        $message = ob_get_clean();
-
-        $subject = "Confirm your registration";
-
-        // 📬 SMTP über PHPMailer
         try {
+            $pdo->beginTransaction();
+            $stmt = $pdo->prepare("
+                INSERT INTO users (
+                    username,
+                    email,
+                    password,
+                    email_verified,
+                    verification_token,
+                    terms_accepted_at,
+                    terms_version
+                )
+                VALUES (?, ?, ?, 0, ?, NOW(), ?)
+            ");
+            $stmt->execute([$username, $email, $hash, $token, LEGAL_POLICY_DATE]);
 
-            $mail = new PHPMailer(true);
+            $newUserId = (int) $pdo->lastInsertId();
+            $stmt = $pdo->prepare("INSERT INTO user_details (user_id, profile_visibility) VALUES (?, 'private')");
+            $stmt->execute([$newUserId]);
+            $pdo->commit();
+            $accountCreated = true;
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            error_log('Registration database error: ' . $e->getMessage());
+            $errors['general'] = 'Registration failed. Please try again.';
+        }
 
-            // SMTP
-            $mail->isSMTP();
-            $mail->Host       = SMTP_HOST;
-            $mail->SMTPAuth   = true;
-            $mail->Username   = SMTP_USER;
-            $mail->Password   = SMTP_PASS;
+        if ($accountCreated) {
+            // 🔗 Bestätigungslink
+            $verify_link = "https://lockmebox.com/verify_email.php?token=" . urlencode($token);
 
-            // SSL / Port 465
-            $mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
-            $mail->Port       = 465;
-
-            // Zeichensatz
-            $mail->CharSet = 'UTF-8';
-
-            // Absender
-            $mail->setFrom(
-                'noreply@lockmebox.com',
-                'LockMeBox'
+            // 👤 Sicherer Username für HTML-Mail
+            $username_safe = htmlspecialchars(
+                $username,
+                ENT_QUOTES,
+                'UTF-8'
             );
 
-            // Empfänger
-            $mail->addAddress(
-                $email,
-                $username
-            );
+            // 📧 E-Mail Template laden
+            ob_start();
+            include __DIR__ . "/templates/email_verify.php";
+            $message = ob_get_clean();
+            $subject = "Confirm your registration";
 
-            // Antwortadresse
-            $mail->addReplyTo(
-                'support@lockmebox.com',
-                'LockMeBox Support'
-            );
+            // 📬 SMTP über PHPMailer
+            try {
+                $mail = new PHPMailer(true);
+                $mail->isSMTP();
+                $mail->Host       = SMTP_HOST;
+                $mail->SMTPAuth   = true;
+                $mail->Username   = SMTP_USER;
+                $mail->Password   = SMTP_PASS;
+                $mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
+                $mail->Port       = 465;
+                $mail->CharSet = 'UTF-8';
+                $mail->setFrom('noreply@lockmebox.com', 'LockMeBox');
+                $mail->addAddress($email, $username);
+                $mail->addReplyTo('support@lockmebox.com', 'LockMeBox Support');
+                $mail->isHTML(true);
+                $mail->Subject = $subject;
+                $mail->Body    = $message;
+                $mail->AltBody = "Please confirm your registration:\n\n" . $verify_link;
+                $mail->send();
 
-            // HTML-Mail
-            $mail->isHTML(true);
-            $mail->Subject = $subject;
-            $mail->Body    = $message;
-
-            // Fallback für Mailprogramme ohne HTML
-            $mail->AltBody =
-                "Please confirm your registration:\n\n" .
-                $verify_link;
-
-            // Senden
-            $mail->send();
-
-            // ✅ Erfolg
-            $_SESSION['flash_message'] = "Registration successful! Please check your email, including your spam folder.";
-
-            header("Location: control_center.php");
-            exit;
-
-        } catch (PHPMailerException $e) {
-
-            // Fehler ins Server-Log
-            error_log(
-                "Registration email failed for {$email}: " .
-                $mail->ErrorInfo
-            );
-
-            // Fehlermeldung für den Benutzer
-            $errors['email'] =
-                "Your account was created, but we could not send the verification email. Please contact support.";
+                $_SESSION['flash_message'] = "Registration successful! Please check your email, including your spam folder.";
+                header("Location: control_center.php");
+                exit;
+            } catch (PHPMailerException $e) {
+                error_log("Registration email failed for {$email}: " . $mail->ErrorInfo);
+                $errors['email'] = "Your account was created, but we could not send the verification email. Please contact support.";
+            }
         }
     }
 }

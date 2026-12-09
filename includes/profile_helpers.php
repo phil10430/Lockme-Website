@@ -108,7 +108,7 @@ function profileDeleteOwnedAvatar(?string $path): void
     $name = basename($path);
     if ($path !== 'uploads/user_avatars/' . $name) return;
     $file = dirname(__DIR__) . '/uploads/user_avatars/' . $name;
-    if (is_file($file)) @unlink($file);
+    if (is_file($file) && !unlink($file)) error_log('Could not delete old avatar: ' . $path);
 }
 
 /** A box with lock_status = 1 counts as open once its timer has expired. */
