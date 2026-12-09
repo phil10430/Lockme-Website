@@ -10,7 +10,19 @@ const LEGAL_CONTROLLER = [
     'phone'   => '',                      // optional
 ];
 
+const LEGAL_IMPRINT = [
+    'site'            => 'lockmebox.com',
+    'legal_form'      => '',   // e.g. "Einzelunternehmen", "GmbH" (leave empty for sole traders)
+    'represented_by'  => '',   // only for companies: managing director(s)
+    'register_court'  => '',   // only if registered, e.g. "Amtsgericht Berlin (Charlottenburg)"
+    'register_number' => '',   // e.g. "HRB 123456"
+    'vat_id'          => '',   // USt-IdNr. (only if you have one)
+    'phone'           => '',   // optional, but a second fast contact channel besides e-mail is required
+    'responsible_content' => '', // § 18 Abs. 2 MStV: only if you publish journalistic-editorial content
+];
+
 const LEGAL_POLICY_DATE = '2026-12-09';   // update on every change
+const LEGAL_TERMS_DATE = '2026-12-09';
 
 const LEGAL_AUTHORITY = [
     'name' => 'Berliner Beauftragte für Datenschutz und Informationsfreiheit',

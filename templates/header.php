@@ -56,12 +56,12 @@ if (!empty($_SESSION['loggedin']) && $_SESSION['loggedin'] === true && !empty($_
       
         <script>
             const boxHistoryData = <?= json_encode(
-                $boxHistory,
+                $boxHistory ?? null,
                 JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT
             ) ?>;
 
             window.boxDetails = <?= json_encode(
-                $boxDetails,
+                $boxDetails ?? null,
                 JSON_UNESCAPED_UNICODE | JSON_HEX_TAG
             ) ?>;
         </script>
