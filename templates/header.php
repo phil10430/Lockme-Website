@@ -25,7 +25,7 @@ if (!empty($_SESSION['loggedin']) && $_SESSION['loggedin'] === true && !empty($_
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title><?= htmlspecialchars($pageTitle ?? 'Lockmebox', ENT_QUOTES, 'UTF-8') ?></title>
-        <link rel="icon" type="image/png" href="/assets/images/favicon.png">
+        <link rel="icon" type="image/png" href="/assets/images/favicon_48x48.png">
 
         <?php if (!empty($noindex)): ?>
         <meta name="robots" content="noindex, nofollow">
