@@ -8,9 +8,10 @@ function refreshData(name){
                 url: 'autorefresh.php',
                 success: function(data){
                     var json = JSON.parse(data);
+                    var hasPro = Number(json.proVersion) === 1;
                     window.protectionLevelPassword = json.protectionLevelPassword;
                     window.protectionLevelTimer    = json.protectionLevelTimer;
-                   if (json.appLoggedIn==1 && json.boxName!=0 && json.appActive==1) {
+                   if (hasPro && json.appLoggedIn==1 && json.boxName!=0 && json.appActive==1) {
                         $("#box-control-form").show();
 
                         if (json.lockStatus == 0) {
@@ -98,6 +99,7 @@ function refreshData(name){
                         $("#locked-since").hide();
                         $("#password-symbol").hide();
                         $("#timer-symbol").hide();
+                        $("#protection-level-wrapper").hide();
                         $("#time-left").hide();
                         $("#open-time").hide();
                         $("#label-choose-lock").hide();
@@ -105,7 +107,9 @@ function refreshData(name){
 
                     // Status-Nachricht
                     var msg = "";
-                    if (json.appActive == 1) {
+                    if (json.isRemote && !hasPro) {
+                        msg = "Owner has no Pro version.";
+                    } else if (json.appActive == 1) {
                         if (json.appLoggedIn == 1) {
                             if (json.boxName != 0) {
                                 msg = "LMB " + json.boxName;
