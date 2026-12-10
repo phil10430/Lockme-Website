@@ -104,6 +104,7 @@ if (!empty($_SESSION['loggedin']) && $_SESSION['loggedin'] === true && !empty($_
         <div class="top-center">
             <a href="/community.php">COMMUNITY</a>
             <a href="/faq.php">FAQ</a>
+            <a href="/contact.php">CONTACT</a>
                 <a href="<?= htmlspecialchars(shopUrl('header'), ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener" class="nav-shop">SHOP</a>
         </div>
 

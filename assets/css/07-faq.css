@@ -40,8 +40,106 @@
 
     color:var(--secondary-color);
 
-    margin-bottom:40px;
+    margin-bottom:28px;
 
+}
+
+.support-contact {
+    margin:0 0 42px;
+    padding:22px;
+    border:1px solid rgba(255,255,255,.09);
+    border-radius:16px;
+    background:rgba(255,255,255,.035);
+}
+
+.support-contact h2 {
+    margin:0 0 10px;
+    color:var(--primary-color);
+    font-size:20px;
+}
+
+.support-contact-copy {
+    margin:0 0 18px;
+    color:var(--secondary-color);
+    font-size:14px;
+}
+
+.support-form {
+    display:grid;
+    gap:14px;
+}
+
+.support-form-field {
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+}
+
+.support-form-field label {
+    color:var(--primary-color);
+    font-size:13px;
+    font-weight:600;
+}
+
+.support-form-field label span {
+    color:var(--secondary-color);
+    font-weight:400;
+}
+
+.support-form input,
+.support-form textarea {
+    box-sizing:border-box;
+    width:100%;
+    padding:10px 12px;
+    border:1px solid rgba(255,255,255,.14);
+    border-radius:10px;
+    color:var(--primary-color);
+    background:rgba(0,0,0,.2);
+    font:inherit;
+    font-size:14px;
+}
+
+.support-form input { min-height:44px; }
+.support-form textarea { min-height:140px; resize:vertical; }
+
+.support-form input:focus-visible,
+.support-form textarea:focus-visible {
+    outline:2px solid #a78bfa;
+    outline-offset:2px;
+}
+
+.support-submit {
+    justify-self:start;
+    margin:2px 0 0;
+    padding:10px 20px;
+    font-size:12px;
+    letter-spacing:.06em;
+}
+
+.support-form-status {
+    margin:0 0 16px;
+    padding:10px 12px;
+    border-radius:10px;
+    font-size:13px;
+}
+
+.support-form-status.is-success {
+    color:#86efac;
+    background:rgba(74,222,128,.1);
+}
+
+.support-form-status.is-error {
+    color:#fca5a5;
+    background:rgba(248,113,113,.1);
+}
+
+.support-honeypot {
+    position:absolute;
+    width:1px;
+    height:1px;
+    overflow:hidden;
+    clip:rect(0,0,0,0);
+    white-space:nowrap;
 }
 
 .faq-item{
@@ -102,4 +200,12 @@
 
     margin-top:10px;
 
+}
+
+@media (max-width:600px) {
+    .faq-wrapper { padding:72px 16px 40px; }
+    .support-contact { padding:16px; }
+    .support-contact h2,
+    .support-faq-heading { font-size:18px; }
+    .support-submit { width:100%; }
 }

@@ -1,12 +1,14 @@
 <?php
 session_start();
-$bodyClass = ""; // keine landing page
+$pageTitle = 'FAQ | LockMeBox';
+$bodyClass = '';
 require_once __DIR__ . '/templates/header.php';
 ?>
 
 <div class="faq-wrapper">
 
     <div class="faq-container">
+        <h1>FAQ</h1>
 
         <div class="faq-item">
             <button class="faq-question">How does locking work?</button>
