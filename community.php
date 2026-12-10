@@ -369,7 +369,7 @@ if (!empty($_SESSION['id'])) {
     $viewerHasBox = (bool) $s->fetchColumn();
 }
 ?>
-<link rel="stylesheet" href="/assets/css/community.css">
+<link rel="stylesheet" href="/assets/css/11-community.css">
 <link rel="stylesheet" href="/assets/css/profile_view.css">
 
 <div class="settings-wrapper">
@@ -386,32 +386,18 @@ if (!empty($_SESSION['id'])) {
         </div>
         
         <?php if (!$viewerHasBox): ?>
+        <?php $communityShopUrl = htmlspecialchars(shopUrl('community_banner'), ENT_QUOTES, 'UTF-8'); ?>
         <div class="community-shop">
-            <div>
-                <strong>Curious about the LockMeBox?</strong>
-                <span>Explore app-connected password and timer locking with the LockMeBox hardware.</span>
-            </div>
-            <a class="btn-modern" href="<?= htmlspecialchars(shopUrl('community_banner'), ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener">Explore LockMeBox</a>
+            <a class="btn-modern community-shop-link community-shop-explore" href="<?= $communityShopUrl ?>" target="_blank" rel="noopener">
+                <img src="/assets/images/lmb_preview.png" alt="" loading="lazy">
+                <span>Explore LockMeBox</span>
+            </a>
+            <?php if (empty($_SESSION['loggedin'])): ?>
+                <a class="btn-modern community-shop-link" href="register_page.php">Sign up to be a keyholder</a>
+            <?php else: ?>
+                <a class="btn-modern community-shop-link" href="profile_page.php">Set up keyholder profile</a>
+            <?php endif; ?>
         </div>
-
-        <?php if (empty($_SESSION['loggedin'])): ?>
-        <div class="community-shop community-keyholder-cta">
-            <div>
-                <strong>Want to be a keyholder?</strong>
-                <span>Create a free account. A Lockee can grant you access; remote controls require their active Pro subscription.</span>
-            </div>
-            <a class="btn-modern" href="register_page.php">Sign up free</a>
-        </div>
-        <?php endif; ?>
-        <?php if (!empty($_SESSION['loggedin']) && !$viewerHasBox): ?>
-        <div class="community-shop community-keyholder-cta">
-            <div>
-                <strong>You can already be a keyholder.</strong>
-                <span>Set your role to Keyholder in your profile. A Lockee can grant access; remote controls require their active Pro subscription.</span>
-            </div>
-            <a class="btn-modern" href="profile_page.php">Edit profile</a>
-        </div>
-        <?php endif; ?>
         <?php endif; ?>
         <!-- RECENT ACTIVITY -->
         <section class="community-section">
@@ -471,29 +457,32 @@ if (!empty($_SESSION['id'])) {
             </div>
 
             <!-- FILTER -->
-            <div class="community-filters" id="communityFilters">
-                <div class="community-filter-group" role="group" aria-label="Filter by role">
-                    <span class="community-filter-label">Role</span>
-                    <button type="button" class="community-filter-btn is-active" data-filter-group="role" data-filter-value="all">All</button>
-                    <button type="button" class="community-filter-btn" data-filter-group="role" data-filter-value="keyholder">Keyholders</button>
-                    <button type="button" class="community-filter-btn" data-filter-group="role" data-filter-value="lockee">Lockees</button>
+            <details class="community-filter-disclosure">
+                <summary class="community-filter-toggle" aria-controls="communityFilters">Filter &amp; sort</summary>
+                <div class="community-filters" id="communityFilters">
+                    <div class="community-filter-group" role="group" aria-label="Filter by role">
+                        <span class="community-filter-label">Role</span>
+                        <button type="button" class="community-filter-btn is-active" data-filter-group="role" data-filter-value="all">All</button>
+                        <button type="button" class="community-filter-btn" data-filter-group="role" data-filter-value="keyholder">Keyholders</button>
+                        <button type="button" class="community-filter-btn" data-filter-group="role" data-filter-value="lockee">Lockees</button>
+                    </div>
+                    <div class="community-filter-group" role="group" aria-label="Filter by status">
+                        <span class="community-filter-label">Status</span>
+                        <button type="button" class="community-filter-btn is-active" data-filter-group="status" data-filter-value="all">All</button>
+                        <button type="button" class="community-filter-btn" data-filter-group="status" data-filter-value="locked">Locked</button>
+                        <button type="button" class="community-filter-btn" data-filter-group="status" data-filter-value="open">Open</button>
+                    </div>
+                    <label class="community-sort-control" for="communitySort">
+                        <span class="community-filter-label">Sort by</span>
+                        <select id="communitySort" class="community-sort-select">
+                            <option value="username">Username</option>
+                            <option value="newest">Newly added</option>
+                            <option value="last-locked">Last locked</option>
+                            <option value="longest-locked">Longest locked</option>
+                        </select>
+                    </label>
                 </div>
-                <div class="community-filter-group" role="group" aria-label="Filter by status">
-                    <span class="community-filter-label">Status</span>
-                    <button type="button" class="community-filter-btn is-active" data-filter-group="status" data-filter-value="all">All</button>
-                    <button type="button" class="community-filter-btn" data-filter-group="status" data-filter-value="locked">Locked</button>
-                    <button type="button" class="community-filter-btn" data-filter-group="status" data-filter-value="open">Open</button>
-                </div>
-                <label class="community-sort-control" for="communitySort">
-                    <span class="community-filter-label">Sort by</span>
-                    <select id="communitySort" class="community-sort-select">
-                        <option value="username">Username</option>
-                        <option value="newest">Newly added</option>
-                        <option value="last-locked">Last locked</option>
-                        <option value="longest-locked">Longest locked</option>
-                    </select>
-                </label>
-            </div>
+            </details>
 
             <?php if (empty($members)): ?>
                 <div class="community-empty">No public profiles yet.</div>
@@ -573,14 +562,17 @@ if (!empty($_SESSION['id'])) {
                                 <span class="community-tile-badges">
                                     <?php foreach ($lockedBadges as $content): ?>
                                         <span class="community-tile-badge" title="Locked contents">
-                                            <svg class="community-tile-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                <rect x="5" y="11" width="14" height="10" rx="2"></rect>
-                                                <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+                                            <svg class="community-tile-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <rect x="4.5" y="10.5" width="15" height="11" rx="3"></rect>
+                                                <path d="M7.5 10.5V7a4.5 4.5 0 0 1 9 0v3.5"></path>
+                                                <circle cx="12" cy="15.5" r="1"></circle>
+                                                <path d="M12 16.5v2"></path>
                                             </svg>
                                             <?php if ($content !== ''): ?>
                                                 <img class="community-tile-content-image" src="/<?= htmlspecialchars($content, ENT_QUOTES, 'UTF-8') ?>" alt="" loading="lazy">
                                             <?php else: ?>
-                                                <span class="visually-hidden">Locked</span>
+                                                <span class="community-tile-content-image community-tile-content-placeholder" aria-hidden="true"></span>
+                                                <span class="visually-hidden">Locked contents</span>
                                             <?php endif; ?>
                                         </span>
                                     <?php endforeach; ?>
