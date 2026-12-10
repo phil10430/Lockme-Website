@@ -12,7 +12,7 @@
     <div class="card-body">
         <?php include __DIR__ . '/templates/register_form.php'; ?>
     </div>
-    <div class="card-footer">
+    <div class="card-footer auth-footer-links">
         Already have an account? <a href="control_center.php">Login here</a>
     </div>
 </div>

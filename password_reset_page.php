@@ -80,7 +80,7 @@ require_once __DIR__ . '/password_reset.php';
         </div>
     </div>
 
-    <div class="card-footer">
+    <div class="card-footer auth-footer-links">
         <p>Have an account? <a href="control_center.php">Login</a></p>
         <p>Don't have an account? <a href="register_page.php">Sign up</a></p>
     </div>

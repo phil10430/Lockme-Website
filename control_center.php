@@ -56,7 +56,7 @@ require_once __DIR__ . '/templates/header.php';
             <?php  include __DIR__ . '/templates/login_form.php'; ?>
         </div>
 
-        <div class="card-footer">
+        <div class="card-footer auth-footer-links">
             Don't have an account? <a href="register_page.php">Sign up now</a>.
         </div>
 

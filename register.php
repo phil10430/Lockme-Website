@@ -1,12 +1,9 @@
 <?php
 
-require_once __DIR__ . '/vendor/autoload.php';
 require_once __DIR__ . '/includes/config.php';
 require_once __DIR__ . '/includes/legal_controller.php';
 require_once __DIR__ . '/includes/helper_functions.php';
-
-use PHPMailer\PHPMailer\PHPMailer;
-use PHPMailer\PHPMailer\Exception as PHPMailerException;
+require_once __DIR__ . '/includes/verification_mailer.php';
 
 $username = $email = $password = "";
 $errors = [];
@@ -63,24 +60,31 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if (empty($errors)) {
 
         $hash = password_hash($password, PASSWORD_DEFAULT);
-        $token = bin2hex(random_bytes(32));
+        $verificationCode = generateEmailVerificationCode();
+        $verificationCodeHash = hashEmailVerificationCode($verificationCode);
         $accountCreated = false;
 
         try {
             $pdo->beginTransaction();
-            $stmt = $pdo->prepare("
-                INSERT INTO users (
+            $stmt = $pdo->prepare(
+                "INSERT INTO users (
                     username,
                     email,
                     password,
                     email_verified,
                     verification_token,
+                    verification_code_hash,
+                    verification_code_expires_at,
+                    verification_code_attempts,
+                    verification_code_last_sent_at,
                     terms_accepted_at,
                     terms_version
                 )
-                VALUES (?, ?, ?, 0, ?, NOW(), ?)
-            ");
-            $stmt->execute([$username, $email, $hash, $token, LEGAL_POLICY_DATE]);
+                VALUES (?, ?, ?, 0, NULL, ?, DATE_ADD(NOW(), INTERVAL "
+                . EMAIL_VERIFICATION_EXPIRY_MINUTES .
+                " MINUTE), 0, NOW(), NOW(), ?)"
+            );
+            $stmt->execute([$username, $email, $hash, $verificationCodeHash, LEGAL_POLICY_DATE]);
 
             $newUserId = (int) $pdo->lastInsertId();
             $stmt = $pdo->prepare("INSERT INTO user_details (user_id, profile_visibility) VALUES (?, 'private')");
@@ -94,49 +98,17 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         }
 
         if ($accountCreated) {
-            // 🔗 Bestätigungslink
-            $verify_link = "https://lockmebox.com/verify_email.php?token=" . urlencode($token);
-
-            // 👤 Sicherer Username für HTML-Mail
-            $username_safe = htmlspecialchars(
-                $username,
-                ENT_QUOTES,
-                'UTF-8'
-            );
-
-            // 📧 E-Mail Template laden
-            ob_start();
-            include __DIR__ . "/templates/email_verify.php";
-            $message = ob_get_clean();
-            $subject = "Confirm your registration";
-
-            // 📬 SMTP über PHPMailer
+            $_SESSION['pending_verification_email'] = $email;
             try {
-                $mail = new PHPMailer(true);
-                $mail->isSMTP();
-                $mail->Host       = SMTP_HOST;
-                $mail->SMTPAuth   = true;
-                $mail->Username   = SMTP_USER;
-                $mail->Password   = SMTP_PASS;
-                $mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
-                $mail->Port       = 465;
-                $mail->CharSet = 'UTF-8';
-                $mail->setFrom('noreply@lockmebox.com', 'LockMeBox');
-                $mail->addAddress($email, $username);
-                $mail->addReplyTo('support@lockmebox.com', 'LockMeBox Support');
-                $mail->isHTML(true);
-                $mail->Subject = $subject;
-                $mail->Body    = $message;
-                $mail->AltBody = "Please confirm your registration:\n\n" . $verify_link;
-                $mail->send();
-
-                $_SESSION['flash_message'] = "Registration successful! Please check your email, including your spam folder.";
-                header("Location: control_center.php");
-                exit;
-            } catch (PHPMailerException $e) {
-                error_log("Registration email failed for {$email}: " . $mail->ErrorInfo);
-                $errors['email'] = "Your account was created, but we could not send the verification email. Please contact support.";
+                sendVerificationCodeEmail($email, $username, $verificationCode);
+                $_SESSION['verification_notice'] = 'We sent an 8-digit verification code to your email address.';
+            } catch (PHPMailer\PHPMailer\Exception $e) {
+                error_log('Registration verification email failed: ' . $e->getMessage());
+                $_SESSION['verification_error'] = 'Your account was created, but we could not send the code. You can try again from this page.';
             }
+
+            header("Location: verify_email.php");
+            exit;
         }
     }
 }

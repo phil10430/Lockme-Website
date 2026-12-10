@@ -1,6 +1,9 @@
 // Open one profile at a time in a dedicated dialog.
 (function () {
     const profileDialog = document.getElementById('profileDialog');
+    const closeProfileDialog = document.getElementById('closeProfileDialog');
+    if (!profileDialog || !closeProfileDialog) return;
+
     let activeBoxId = null;
 
     document.addEventListener('click', function (event) {
@@ -93,7 +96,7 @@
         profileDialog.showModal();
     });
 
-    document.getElementById('closeProfileDialog').addEventListener('click', function () {
+    closeProfileDialog.addEventListener('click', function () {
         profileDialog.close();
     });
 

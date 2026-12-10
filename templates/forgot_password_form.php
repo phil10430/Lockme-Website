@@ -1,31 +1,19 @@
-<form action="/forgot_password.php" method="post">
-
-    <div class="overlay-card">
-
-        <img class="bg-image" src="/assets/images/lmb_start.png" alt="Background">
-
-        <div class="card-content">
-            <div class="login-card">
-
-                <div class="form-group">
-                    <input 
-                        type="email" 
-                        name="login_var"
-                        class="form-control clean-input"
-                        placeholder="Your Email"
-                        required
-                    >
-                </div>
-
-                <div class="form-group">
-                    <button type="submit" class="btn btn-modern w-100">
-                        Send Link
-                    </button>
-                </div>
-
-            </div>
-        </div>
-
+<form action="/forgot_password.php" method="post" class="login-card login-card-plain">
+    <div class="register-field">
+        <label class="auth-field-label" for="forgot-email">Email address</label>
+        <input
+            type="email"
+            id="forgot-email"
+            name="login_var"
+            autocomplete="email"
+            class="form-control clean-input"
+            required
+        >
     </div>
 
+    <div class="register-field">
+        <button type="submit" class="btn btn-modern w-100">
+            Send Link
+        </button>
+    </div>
 </form>

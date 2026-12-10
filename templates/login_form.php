@@ -7,36 +7,46 @@
 
 <div class="login-card login-card-plain">
     <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="post">
-        <div class="form-group" style="margin-bottom:20px;">
+        <div class="register-field">
+            <label class="auth-field-label" for="login-username">Username</label>
             <input
                 type="text"
                 name="username"
+                id="login-username"
+                autocomplete="username"
                 class="form-control clean-input <?php echo (!empty($username_err)) ? 'is-invalid' : ''; ?>"
-                value="<?php echo $username; ?>"
-                placeholder="Username"
+                value="<?php echo htmlspecialchars($username, ENT_QUOTES, 'UTF-8'); ?>"
                 required
+                aria-invalid="<?php echo !empty($username_err) ? 'true' : 'false'; ?>"
+                aria-describedby="login-username-error"
             >
-            <span class="invalid-feedback" style="font-size:12px;"><?php echo $username_err; ?></span>
+            <span class="invalid-feedback" id="login-username-error"><?php echo htmlspecialchars($username_err, ENT_QUOTES, 'UTF-8'); ?></span>
         </div>
 
-        <div class="form-group" style="margin-bottom:4px; position:relative;">
-            <input
-                type="password"
-                name="password"
-                id="login-password"
-                class="form-control clean-input <?php echo (!empty($password_err)) ? 'is-invalid' : ''; ?>"
-                placeholder="Password"
-                style="padding-right:28px;"
-                required
-            >
-            <span onclick="togglePassword('login-password', this)"
-                style="position:absolute; right:4px; top:50%; transform:translateY(-50%); cursor:pointer; color:var(--primary-color); opacity:0.5;">
-                <i class="ti ti-eye" style="font-size:16px;"></i>
-            </span>
-            <span class="invalid-feedback" style="font-size:12px;"><?php echo $password_err; ?></span>
+        <div class="register-field">
+            <label class="auth-field-label" for="login-password">Password</label>
+            <div class="password-input-wrapper">
+                <input
+                    type="password"
+                    name="password"
+                    id="login-password"
+                    autocomplete="current-password"
+                    class="form-control clean-input <?php echo (!empty($password_err)) ? 'is-invalid' : ''; ?>"
+                    style="padding-right:44px;"
+                    required
+                    aria-invalid="<?php echo !empty($password_err) ? 'true' : 'false'; ?>"
+                    aria-describedby="login-password-error"
+                >
+                <button type="button" class="password-toggle" aria-label="Show password"
+                    aria-controls="login-password" aria-pressed="false"
+                    onclick="togglePassword('login-password', this)">
+                    <i class="ti ti-eye" aria-hidden="true"></i>
+                </button>
+                <span class="invalid-feedback" id="login-password-error"><?php echo htmlspecialchars($password_err, ENT_QUOTES, 'UTF-8'); ?></span>
+            </div>
         </div>
 
-        <div style="text-align:right; margin-bottom:24px;">
+        <div class="forgot-password-row">
             <a href="forgot_password_page.php" class="forgot-link">Forgot password?</a>
         </div>
 

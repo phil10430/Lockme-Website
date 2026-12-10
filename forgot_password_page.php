@@ -14,14 +14,14 @@ require_once __DIR__ . '/templates/header.php';
       <?php unset($_SESSION['flash_message']); ?>
     <?php endif; ?>
 
-    Type in your Email to reset your password.
+    <p class="auth-page-subtitle">Enter your email to reset your password.</p>
   </div>
 
   <div class="card-body">
       <?php include __DIR__ . '/templates/forgot_password_form.php'; ?>
   </div>
 
-  <div class="card-footer text-center">
+  <div class="card-footer text-center auth-footer-links">
       <p>Have an account? <a href="control_center.php">Login</a></p>
       <p>Don't have an account? <a href="register_page.php">Sign up</a></p>
   </div>
