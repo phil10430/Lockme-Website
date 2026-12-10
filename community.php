@@ -8,19 +8,34 @@ require_once __DIR__ . '/includes/profile_view.php';
 require_once __DIR__ . '/includes/shop.php';
 
 $bodyClass = "community-page";
+$viewerIsMember = !empty($_SESSION['loggedin'])
+    && $_SESSION['loggedin'] === true
+    && !empty($_SESSION['id']);
+$noindex = $viewerIsMember;
+if ($viewerIsMember) {
+    header('Cache-Control: private, no-store, max-age=0');
+    header('Vary: Cookie');
+}
+$visibleProfileVisibilities = $viewerIsMember ? ['public', 'members_only'] : ['public'];
+$visibilityPlaceholders = implode(', ', array_fill(0, count($visibleProfileVisibilities), '?'));
 
-// Return history only for a box that is currently public.
+// Return history only for a profile visible to the current viewer.
 if (isset($_GET['history_box'])) {
     header('Content-Type: application/json; charset=utf-8');
     $historyBoxId = trim((string) $_GET['history_box']);
 
     try {
-        $publicCheck = $pdo->prepare("SELECT 1 FROM user_boxes ub JOIN user_details ud ON ud.user_id = ub.user_id WHERE ub.box_id = :box_id AND ud.profile_visibility = 'public' LIMIT 1");
-        $publicCheck->execute(['box_id' => $historyBoxId]);
+        $visibilityCheck = $pdo->prepare("SELECT 1
+                                          FROM user_boxes ub
+                                          JOIN user_details ud ON ud.user_id = ub.user_id
+                                          WHERE ub.box_id = ?
+                                            AND ud.profile_visibility IN ($visibilityPlaceholders)
+                                          LIMIT 1");
+        $visibilityCheck->execute(array_merge([$historyBoxId], $visibleProfileVisibilities));
 
-        if (!$publicCheck->fetchColumn()) {
+        if (!$visibilityCheck->fetchColumn()) {
             http_response_code(404);
-            echo json_encode(['error' => 'Public profile not found.']);
+            echo json_encode(['error' => 'Profile not found or unavailable.']);
             exit;
         }
 
@@ -104,7 +119,7 @@ function community_relative_time(?string $date): string
 }
 
 // =========================================================
-// ALL PUBLIC PROFILES (one row per user x box; users without a box included)
+// ALL VISIBLE PROFILES (one row per user x box; users without a box included)
 // =========================================================
 $stmt = $pdo->prepare("
     SELECT u.id AS user_id, u.username, u.pro_version, u.created_at AS member_since,
@@ -115,10 +130,10 @@ $stmt = $pdo->prepare("
     FROM users u
     JOIN user_details ud ON ud.user_id = u.id
     LEFT JOIN user_boxes ub ON ub.user_id = u.id
-    WHERE ud.profile_visibility = 'public'
+    WHERE ud.profile_visibility IN ($visibilityPlaceholders)
     ORDER BY ub.registered_at DESC, u.username ASC
 ");
-$stmt->execute();
+$stmt->execute($visibleProfileVisibilities);
 $publicRows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 // Group by user
@@ -245,7 +260,7 @@ require_once __DIR__ . '/templates/header.php';
 
 // =========================================================
 // KEYHOLDER -> LOCKEES (who does a member currently hold locked?)
-// Only public members are listed. Self-locks are skipped.
+// Only profiles visible to the current viewer are listed. Self-locks are skipped.
 // =========================================================
 $holdsByKeyholder = []; // keyholder user_id => list of lockees
 foreach ($boxDetails as $bid => $d) {
@@ -287,7 +302,7 @@ foreach ($members as $uid => $m) {
             $khUid = !empty($d['keyholder_user_id'])
                 ? (int) $d['keyholder_user_id']
                 : ($memberByName[strtolower($kh)] ?? null);
-            if ($khUid !== null && !isset($members[$khUid])) $khUid = null; // not public: no link, no avatar
+            if ($khUid !== null && !isset($members[$khUid])) $khUid = null; // not visible to this viewer: no link, no avatar
         }
 
         $boxes[] = [
@@ -379,7 +394,7 @@ if (!empty($_SESSION['id'])) {
         <div class="community-hero">
             <h1>Community</h1>
             <p>
-                <?= $publicUserCount ?> public profiles
+                <?= $publicUserCount ?> profiles visible
                 &middot;
                 <?= $currentlyLockedCount ?> currently locked
             </p>
@@ -485,7 +500,7 @@ if (!empty($_SESSION['id'])) {
             </details>
 
             <?php if (empty($members)): ?>
-                <div class="community-empty">No public profiles yet.</div>
+                <div class="community-empty">No profiles visible yet.</div>
             <?php else: ?>
                 <div class="community-lockee-grid" id="communityGrid">
                     <?php foreach ($members as $uid => $member): ?>

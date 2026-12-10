@@ -27,7 +27,7 @@ if (isset($_POST['updateProfileVisibility'])) {
     }
 
     $visibility = (string)($_POST['profile_visibility'] ?? '');
-    if (!in_array($visibility, ['private', 'public'], true)) {
+    if (!in_array($visibility, ['private', 'members_only', 'public'], true)) {
         profileJson(['success' => false, 'message' => 'Invalid profile visibility.'], 400);
     }
     if ($visibility === 'public' && (string)($_POST['consent_public'] ?? '') !== '1') {
@@ -53,9 +53,9 @@ if (isset($_POST['updateProfileVisibility'])) {
             $stmt->execute([LEGAL_POLICY_DATE, $user_id]);
         } else {
             $stmt = $pdo->prepare("UPDATE user_details
-                                   SET profile_visibility = 'private', consent_public_at = NULL
+                                   SET profile_visibility = ?, consent_public_at = NULL
                                    WHERE user_id = ?");
-            $stmt->execute([$user_id]);
+            $stmt->execute([$visibility, $user_id]);
         }
         $pdo->commit();
         profileJson(['success' => true, 'profile_visibility' => $visibility]);
@@ -218,7 +218,7 @@ if (isset($_POST['saveUserDetails'])) {
 
     if (!preg_match('/^[a-zA-Z0-9_]{3,50}$/D', $newUsername))
         profileJson(['success' => false, 'message' => 'Username must contain 3–50 letters, numbers or underscores.'], 400);
-    if (!in_array($visibility, ['private', 'public'], true))
+    if (!in_array($visibility, ['private', 'members_only', 'public'], true))
         profileJson(['success' => false, 'message' => 'Invalid profile values.'], 400);
     if ($birth !== '') {
         $date = DateTimeImmutable::createFromFormat('!Y-m-d', $birth);

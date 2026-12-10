@@ -21,7 +21,7 @@ const LEGAL_IMPRINT = [
     'responsible_content' => '', // § 18 Abs. 2 MStV: only if you publish journalistic-editorial content
 ];
 
-const LEGAL_POLICY_DATE = '2026-12-09';   // update on every change
+const LEGAL_POLICY_DATE = '2026-12-10';   // update on every change
 const LEGAL_TERMS_DATE = '2026-12-09';
 
 const LEGAL_AUTHORITY = [

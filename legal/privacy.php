@@ -61,7 +61,7 @@ require_once __DIR__ . '/../templates/header.php';
             <li>Role (e.g. lockee, keyholder, switch), what you are looking for, relationship status,
                 availability as remote keyholder, experience level, interests</li>
             <li>Links to your social media profiles (X, Instagram, Bluesky)</li>
-            <li>Profile visibility setting (private or public)</li>
+            <li>Profile visibility setting (private, members-only or public)</li>
             <li>Consent records for sensitive profile information and public publication, including their timestamps and consent text version</li>
         </ul>
         <p>All profile fields are voluntary. You decide what you fill in.</p>
