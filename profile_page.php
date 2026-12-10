@@ -22,7 +22,7 @@ $profileVisibilityLabels = [
 $profileVisibilityDescriptions = [
     'private' => 'Only you can see your profile. It does not appear in the community.',
     'members_only' => 'Only logged-in members can see your profile in the community.',
-    'public' => 'Anyone can see your profile in the community.',
+    'public' => '',
 ];
 $profileVisibilityLabel = $profileVisibilityLabels[$profileVisibility];
 $profileVisibilityDescription = $profileVisibilityDescriptions[$profileVisibility];
@@ -81,13 +81,13 @@ usort($registeredBoxes, static function (array $a, array $b) use ($boxActual): i
 
             <?php if ($proVersion): ?>
 
-                <div class="pro-status active">
+                <div class="pro-status active profile-pro-badge">
                     <span>PRO</span>
                 </div>
 
             <?php else: ?>
 
-                <div class="pro-status">
+                <div class="pro-status profile-pro-badge">
                     <span>FREE</span>
                 </div>
 
@@ -99,7 +99,14 @@ usort($registeredBoxes, static function (array $a, array $b) use ($boxActual): i
         <!-- USER PROFILE -->
         <div class="settings-card profile-summary-card">
             <div class="settings-card-header profile-heading">
-                <span>My Profile</span>
+                <label class="profile-visibility-control" for="profileVisibilityToggle">
+                    <span class="profile-visibility-label">Profile visibility</span>
+                    <select id="profileVisibilityToggle" class="profile-visibility-select">
+                        <option value="private" <?= $profileVisibility === 'private' ? 'selected' : '' ?>>Private</option>
+                        <option value="members_only" <?= $profileVisibility === 'members_only' ? 'selected' : '' ?>>Members only</option>
+                        <option value="public" <?= $profileVisibility === 'public' ? 'selected' : '' ?>>Public</option>
+                    </select>
+                </label>
                 <span id="profileVisibilityBadge" class="profile-visibility-badge <?= $profileVisibilityBadgeClass ?>" aria-label="Profile visibility: <?= htmlspecialchars($profileVisibilityLabel, ENT_QUOTES, 'UTF-8') ?>">
                     <svg id="profileVisibilityIcon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
@@ -108,14 +115,6 @@ usort($registeredBoxes, static function (array $a, array $b) use ($boxActual): i
                     </svg>
                     <span id="profileVisibilityLabel"><?= htmlspecialchars($profileVisibilityLabel, ENT_QUOTES, 'UTF-8') ?></span>
                 </span>
-                <label class="profile-visibility-control" for="profileVisibilityToggle">
-                    <span class="sr-only">Profile visibility</span>
-                    <select id="profileVisibilityToggle" class="profile-visibility-select">
-                        <option value="private" <?= $profileVisibility === 'private' ? 'selected' : '' ?>>Private</option>
-                        <option value="members_only" <?= $profileVisibility === 'members_only' ? 'selected' : '' ?>>Members only</option>
-                        <option value="public" <?= $profileVisibility === 'public' ? 'selected' : '' ?>>Public</option>
-                    </select>
-                </label>
                 <button type="button" class="btn-modern profile-share-button" id="profileShareButton" onclick="openProfileShareDialog()" title="Share profile" aria-label="Share profile" <?= $profileVisibility === 'private' ? 'hidden' : '' ?>>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="18" cy="5" r="3"></circle>
@@ -125,13 +124,13 @@ usort($registeredBoxes, static function (array $a, array $b) use ($boxActual): i
                         <path d="m8.6 13.5 6.8 4"></path>
                     </svg>
                 </button>
-                <span id="profileVisibilityHelp" class="profile-visibility-help"><?= htmlspecialchars($profileVisibilityDescription, ENT_QUOTES, 'UTF-8') ?></span>
+                <span id="profileVisibilityHelp" class="profile-visibility-help" <?= $profileVisibilityDescription === '' ? 'hidden' : '' ?>><?= htmlspecialchars($profileVisibilityDescription, ENT_QUOTES, 'UTF-8') ?></span>
                 <span id="profileVisibilityMessage" class="profile-visibility-message" role="status" aria-live="polite" hidden></span>
             </div>
           <div class="settings-card-body profile-summary-body">
                 <?= profileRenderChips(profileBuildFacts($user)) ?>
                 <?= profileRenderExtras($user, $myStats) ?>
-                <button type="button" class="btn-modern" onclick="document.getElementById('userDetailsDialog').showModal()">Edit Profile</button>
+                <button type="button" class="btn-modern profile-edit-button" onclick="document.getElementById('userDetailsDialog').showModal()">Edit Profile</button>
             </div>
         </div>
 
@@ -945,7 +944,7 @@ usort($registeredBoxes, static function (array $a, array $b) use ($boxActual): i
     <h4 id="shareDialogTitle">Share your profile</h4>
 
     <div id="sharePublicWarning" class="alert alert-danger" style="display:none;">
-        Your profile is private. Switch it to Public beside My Profile before sharing.
+        Your profile is private. Set profile visibility to Public before sharing.
     </div>
 
 
@@ -1006,6 +1005,12 @@ window.remoteAccessConfig = <?= json_encode([
 .profile-share-button svg { width:18px; height:18px; }
 .profile-share-button[hidden] { display:none; }
 .profile-share-button:focus-visible { outline:2px solid #4ade80; outline-offset:3px; }
+.profile-edit-button { display:block; width:max-content; max-width:100%; margin:24px auto 0; padding:8px 14px; font-size:12px; letter-spacing:.04em; }
+.profile-pro-badge { display:inline-flex; align-items:center; flex:0 0 auto; gap:0; width:max-content; padding:3px 8px; border:1px solid rgba(127,127,127,.3); border-radius:10px; background:rgba(255,255,255,.04); }
+.profile-pro-badge.active { background:rgba(0,0,0,.45); border-color:rgba(251,191,36,.45); backdrop-filter:blur(4px); }
+.profile-pro-badge span { font-size:10px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; white-space:nowrap; }
+.profile-pro-badge.active span { color:#fbbf24; }
+.profile-pro-badge:not(.active) span { color:var(--secondary-color); }
 .consent-notice { margin:18px 0; padding:14px; border:1px solid rgba(255,255,255,.1); border-radius:12px; background:rgba(255,255,255,.035); text-align:left; }
 .consent-notice p { margin:0 0 10px; color:var(--secondary-color); font-size:12px; }
 .consent-notice label, .public-consent-check { display:flex; align-items:flex-start; gap:9px; font-size:13px; line-height:1.5; }
@@ -1015,8 +1020,9 @@ window.remoteAccessConfig = <?= json_encode([
 .profile-visibility-badge.is-public { color:#4ade80; background:rgba(74,222,128,.12); }
 .profile-visibility-badge.is-members { color:#93c5fd; background:rgba(59,130,246,.14); }
 .profile-visibility-badge.is-private { color:#fbbf24; background:rgba(251,191,36,.12); }
-.profile-visibility-control { display:inline-flex; align-items:center; }
-.profile-visibility-select { min-height:32px; padding:5px 28px 5px 10px; border:1px solid rgba(127,127,127,.35); border-radius:8px; color:inherit; background:#222225; font:inherit; font-size:12px; transform:translateY(2px); }
+.profile-visibility-control { display:inline-flex; flex-direction:column; align-items:flex-start; gap:4px; }
+.profile-visibility-label { color:var(--secondary-color); font-size:11px; line-height:1.2; }
+.profile-visibility-select { min-height:32px; padding:5px 28px 5px 10px; border:1px solid rgba(127,127,127,.35); border-radius:8px; color:inherit; background:#222225; font:inherit; font-size:12px; }
 .profile-visibility-select:focus-visible { outline:2px solid #4ade80; outline-offset:2px; }
 .profile-visibility-select:disabled { opacity:.55; cursor:wait; }
 .profile-visibility-help { flex-basis:100%; margin-top:-6px; color:var(--secondary-color); font-size:11px; text-align:right; }
@@ -1056,6 +1062,11 @@ window.remoteAccessConfig = <?= json_encode([
     border:1px solid rgba(127,127,127,.35); }
 .pf-tag input:checked + span { background:rgba(74,222,128,.18); border-color:#4ade80; }
 .pf-tag input:focus-visible + span { outline:2px solid #4ade80; outline-offset:1px; }
+@media (max-width:520px) {
+    .profile-heading { gap:8px; }
+    .profile-visibility-help, .profile-visibility-message { text-align:left; }
+    .profile-edit-button { margin-top:22px; }
+}
 </style>
 <link rel="stylesheet" href="/assets/css/profile_view.css">
 <script>
@@ -1078,7 +1089,7 @@ window.remoteAccessConfig = <?= json_encode([
     const visibilityDescriptions = {
         private: 'Only you can see your profile. It does not appear in the community.',
         members_only: 'Only logged-in members can see your profile in the community.',
-        public: 'Anyone can see your profile in the community.'
+        public: ''
     };
 
     function normalizeVisibility(visibility) {
@@ -1187,7 +1198,10 @@ window.remoteAccessConfig = <?= json_encode([
             badge.setAttribute('aria-label', 'Profile visibility: ' + visibilityLabels[normalized]);
         }
         if (label) label.textContent = visibilityLabels[normalized];
-        if (help) help.textContent = visibilityDescriptions[normalized];
+        if (help) {
+            help.textContent = visibilityDescriptions[normalized];
+            help.hidden = !visibilityDescriptions[normalized];
+        }
         if (slash) slash.style.display = normalized === 'private' ? '' : 'none';
         if (shareButton) shareButton.hidden = normalized === 'private';
         syncDialog();

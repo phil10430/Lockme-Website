@@ -155,8 +155,6 @@ foreach ($publicRows as $row) {
         $members[$uid]['boxes'][] = (string) $row['box_id'];
     }
 }
-$publicUserCount = count($members);
-
 $boxIds = [];
 $ownersByBox = [];
 $memberByName = []; // lowercase username => user_id (fallback for old keyholder entries)
@@ -217,16 +215,14 @@ if (!empty($boxIds)) {
 }
 
 // =========================================================
-// PRIMARY BOX PER MEMBER + LOCKED COUNT
+// PRIMARY BOX PER MEMBER
 // Prefer a currently locked box, otherwise the most recently registered one.
 // =========================================================
-$currentlyLockedCount = 0;
 foreach ($members as $uid => &$m) {
     $m['primary_box'] = null;
     foreach ($m['boxes'] as $bid) {
         if (community_is_effectively_locked($latestStatus[$bid] ?? null)) {
             $m['primary_box'] = $bid;
-            $currentlyLockedCount++;
             break;
         }
     }
@@ -260,7 +256,7 @@ if ($openUid !== null) {
     $pageTitle = $ogTitle;
 } else {
     $ogTitle = 'LockMeBox Community';
-    $ogDescription = $publicUserCount . ' members, ' . $currentlyLockedCount . ' locked right now. Join the community.';
+    $ogDescription = 'Discover keyholder profiles and live LockMeBox activity. Join the community.';
 }
 require_once __DIR__ . '/templates/header.php';
 
@@ -400,16 +396,6 @@ if (!empty($_SESSION['id'])) {
 <div class="settings-wrapper">
     <div class="settings-container">
 
-        <!-- COMMUNITY HEADER -->
-        <div class="community-hero">
-            <h1>Community</h1>
-            <p>
-                <?= $publicUserCount ?> profiles visible
-                &middot;
-                <?= $currentlyLockedCount ?> currently locked
-            </p>
-        </div>
-        
         <?php if (!$viewerHasBox): ?>
         <?php $communityShopUrl = htmlspecialchars(shopUrl('community_banner'), ENT_QUOTES, 'UTF-8'); ?>
         <div class="community-shop">
@@ -418,9 +404,9 @@ if (!empty($_SESSION['id'])) {
                 <span>Explore LockMeBox</span>
             </a>
             <?php if (empty($_SESSION['loggedin'])): ?>
-                <a class="btn-modern community-shop-link" href="register_page.php">Sign up to be a keyholder</a>
+                <a class="btn-modern community-shop-link community-signup-link" href="register_page.php">Sign up</a>
             <?php else: ?>
-                <a class="btn-modern community-shop-link" href="profile_page.php">Set up keyholder profile</a>
+                <a class="btn-modern community-shop-link community-signup-link" href="profile_page.php">Set up keyholder profile</a>
             <?php endif; ?>
         </div>
         <?php endif; ?>
@@ -476,11 +462,6 @@ if (!empty($_SESSION['id'])) {
 
         <!-- MEMBERS -->
         <section class="community-section">
-            <div class="community-section-header">
-                <h2 class="community-section-title">Members</h2>
-                <span class="community-section-meta" id="communityCount"><?= $publicUserCount ?> members</span>
-            </div>
-
             <!-- FILTER -->
             <details class="community-filter-disclosure">
                 <summary class="community-filter-toggle" aria-controls="communityFilters">Filter &amp; sort</summary>
@@ -695,7 +676,6 @@ const COMMUNITY_MEMBERS = <?= json_encode($dialogData, JSON_HEX_TAG | JSON_HEX_A
     if (!grid) return;
     const cards = Array.from(grid.querySelectorAll('.community-tile'));
     const buttons = document.querySelectorAll('.community-filter-btn');
-    const countEl = document.getElementById('communityCount');
     const noMatch = document.getElementById('communityNoMatch');
     const sortSelect = document.getElementById('communitySort');
     const state = { role: 'all', status: 'all' };
@@ -737,8 +717,6 @@ const COMMUNITY_MEMBERS = <?= json_encode($dialogData, JSON_HEX_TAG | JSON_HEX_A
             card.hidden = !ok;
             if (ok) shown++;
         });
-        const filtered = state.role !== 'all' || state.status !== 'all';
-        countEl.textContent = filtered ? shown + ' of ' + cards.length + ' members' : cards.length + ' members';
         noMatch.hidden = shown > 0;
     }
 
