@@ -98,6 +98,10 @@ function togglePassword(inputId, icon) {
     var isPassword = input.type === "password";
     input.type = isPassword ? "text" : "password";
     $(icon).find("i").toggleClass("ti-eye ti-eye-off");
+    if (icon.tagName === "BUTTON") {
+        icon.setAttribute("aria-label", isPassword ? "Hide password" : "Show password");
+        icon.setAttribute("aria-pressed", isPassword ? "true" : "false");
+    }
 }
 
 function submitLockDialog() {

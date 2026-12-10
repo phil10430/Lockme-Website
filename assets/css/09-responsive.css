@@ -113,13 +113,19 @@
     }
 
     .login-card,
-
-    .register-card,
-
     .passwordreset-card{
+        width:100%;
 
-        width:50%;
+        margin:32px auto;
+    }
 
+    .register-card{
+        width:calc(100% - 32px);
+    }
+
+    .overlay-card .bg-image{
+
+        width:min(300px, calc(100vw - 32px));
     }
 
 }

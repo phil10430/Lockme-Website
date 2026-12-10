@@ -8,7 +8,13 @@
 
     margin:150px auto;
 
-    width:50%;
+    width:100%;
+
+}
+
+.login-card-plain{
+
+    margin:32px auto;
 
 }
 
@@ -16,15 +22,97 @@
 
     margin:110px auto;
 
-    width:50%;
+    width:100%;
 
 }
 
 .register-card{
 
-    margin:80px auto;
+    margin:clamp(32px, 8vh, 80px) auto;
 
-    width:50%;
+    width:calc(100% - 32px);
+
+    max-width:420px;
+
+}
+
+.register-field{
+
+    margin-bottom:20px;
+
+}
+
+.register-field-label{
+
+    display:block;
+
+    margin-bottom:8px;
+
+    color:var(--primary-color);
+
+    font-size:13px;
+
+}
+
+.password-input-wrapper{
+
+    position:relative;
+
+}
+
+.password-toggle{
+
+    position:absolute;
+
+    right:4px;
+
+    top:24px;
+
+    transform:translateY(-50%);
+
+    padding:8px;
+
+    border:0;
+
+    background:transparent;
+
+    color:var(--primary-color);
+
+    opacity:.7;
+
+    cursor:pointer;
+
+}
+
+.password-toggle:focus-visible{
+
+    outline:2px solid var(--primary-color);
+
+    outline-offset:2px;
+
+    border-radius:6px;
+
+}
+
+.register-password-hint{
+
+    margin-top:6px;
+
+    color:var(--secondary-color);
+
+    font-size:12px;
+
+}
+
+.password-policy-hint{
+
+    display:block;
+
+    margin:6px 0 16px;
+
+    color:var(--secondary-color);
+
+    font-size:12px;
 
 }
 

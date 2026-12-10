@@ -672,14 +672,18 @@ usort($registeredBoxes, static function (array $a, array $b) use ($boxActual): i
         <div class="input-group">
             <input type="password"
                    name="new_password"
+                   autocomplete="new-password"
+                   minlength="<?= MIN_ACCOUNT_PASSWORD_LENGTH ?>"
                    placeholder=" "
                    required>
             <label>New Password</label>
         </div>
+        <small class="password-policy-hint">Use at least <?= MIN_ACCOUNT_PASSWORD_LENGTH ?> characters. A passphrase works well.</small>
 
         <div class="input-group">
             <input type="password"
                    name="confirm_new_password"
+                   autocomplete="new-password"
                    placeholder=" "
                    required>
             <label>Confirm Password</label>

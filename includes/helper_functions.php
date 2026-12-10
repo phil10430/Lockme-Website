@@ -7,7 +7,12 @@ const PLACEHOLDER = "*";
 
 const PASSWORD_REGEX = "/^[a-zA-Z0-9]+$/";
 const username_REGEX = "/^[a-zA-Z0-9]+$/";
+const MIN_ACCOUNT_PASSWORD_LENGTH = 12;
 
+function isValidAccountPasswordLength(string $password): bool
+{
+    return mb_strlen($password, 'UTF-8') >= MIN_ACCOUNT_PASSWORD_LENGTH;
+}
 
 function test_input($data)
 {

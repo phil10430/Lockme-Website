@@ -30,13 +30,13 @@ if (!$row) {
 // Passwort setzen
 if (isset($_POST['sub_set'])) {
 
-    $password = trim($_POST["password"]);
-    $passwordConfirm = trim($_POST["passwordConfirm"]);
+    $password = (string) ($_POST["password"] ?? '');
+    $passwordConfirm = (string) ($_POST["passwordConfirm"] ?? '');
 
     if ($password == '') $error[] = 'Please enter a password.';
     if ($passwordConfirm == '') $error[] = 'Please confirm password.';
     if ($password != $passwordConfirm) $error[] = 'Passwords do not match.';
-    if (strlen($password) < 6) $error[] = 'Password must have at least 6 characters.';
+    if (!isValidAccountPasswordLength($password)) $error[] = 'Password must have at least ' . MIN_ACCOUNT_PASSWORD_LENGTH . ' characters.';
 
     if (empty($error)) {
         $passwordHash = password_hash($password, PASSWORD_DEFAULT);

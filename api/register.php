@@ -27,8 +27,7 @@ try {
     
     $username = trim($input['username'] ?? '');
     $email = trim($input['email'] ?? '');
-    $password = trim($input['password'] ?? '');
-    $confirm_password = trim($input['confirm_password'] ?? '');
+    $password = (string) ($input['password'] ?? '');
     $accept_terms = isset($input['accept_terms']) && !empty($input['accept_terms']);
     
     $errors = [];
@@ -74,10 +73,8 @@ try {
     // 🔹 PASSWORD VALIDIERUNG
     if (empty($password)) {
         $errors['password'] = "Please enter a password.";
-    } elseif (strlen($password) < 6) {
-        $errors['password'] = "Password must be at least 6 characters.";
-    } elseif ($password !== $confirm_password) {
-        $errors['confirm_password'] = "Passwords do not match.";
+    } elseif (!isValidAccountPasswordLength($password)) {
+        $errors['password'] = "Password must be at least " . MIN_ACCOUNT_PASSWORD_LENGTH . " characters.";
     }
     
     // 🔹 TERMS CHECK

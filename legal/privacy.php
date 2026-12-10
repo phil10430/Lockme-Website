@@ -187,7 +187,7 @@ require_once __DIR__ . '/../templates/header.php';
         </p>
         <p>
             Our website loads some software libraries and icon fonts from third-party servers (content delivery
-            networks of jQuery, Google, jsDelivr, MaxCDN/BootstrapCDN and cdnjs). When your browser loads these
+            networks of Google, jsDelivr and cdnjs). When your browser loads these
             files, your IP address is transmitted to these providers, who may be located outside the EEA. We use
             them to deliver the website efficiently (Art. 6(1)(f) GDPR).
         </p>

@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/includes/config.php';
+require_once __DIR__ . '/includes/helper_functions.php';
 require_once __DIR__ . '/includes/legal_controller.php';
 require_once __DIR__ . '/includes/profile_helpers.php';
 require_once __DIR__ . '/includes/profile_fields.php';
@@ -343,7 +344,7 @@ $username = $user['username'];
 if (isset($_POST['changePassword'])) {
     $stmt = $pdo->prepare('SELECT password FROM users WHERE id=?'); $stmt->execute([$user_id]); $hash = $stmt->fetchColumn();
     if (!$hash || !password_verify((string)($_POST['current_password'] ?? ''), $hash)) $errors['password'] = 'Current password is incorrect.';
-    elseif (strlen((string)($_POST['new_password'] ?? '')) < 6) $errors['password'] = 'New password must be at least 6 characters.';
+    elseif (!isValidAccountPasswordLength((string)($_POST['new_password'] ?? ''))) $errors['password'] = 'New password must be at least ' . MIN_ACCOUNT_PASSWORD_LENGTH . ' characters.';
     elseif (($_POST['new_password'] ?? '') !== ($_POST['confirm_new_password'] ?? '')) $errors['password'] = 'Passwords do not match.';
     else {
         $pdo->prepare('UPDATE users SET password=? WHERE id=?')->execute([password_hash($_POST['new_password'], PASSWORD_DEFAULT), $user_id]);

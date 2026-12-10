@@ -40,10 +40,13 @@ require_once __DIR__ . '/password_reset.php';
                             <input 
                                 type="password" 
                                 name="password" 
+                                autocomplete="new-password"
+                                minlength="<?= MIN_ACCOUNT_PASSWORD_LENGTH ?>"
                                 class="form-control clean-input <?= (!empty($error)) ? 'is-invalid' : '' ?>"
                                 placeholder="New Password"
                                 required
                             >
+                            <small class="password-policy-hint">Use at least <?= MIN_ACCOUNT_PASSWORD_LENGTH ?> characters. A passphrase works well.</small>
                         </div>
 
                         <!-- Confirm Password -->
@@ -51,6 +54,7 @@ require_once __DIR__ . '/password_reset.php';
                             <input 
                                 type="password" 
                                 name="passwordConfirm" 
+                                autocomplete="new-password"
                                 class="form-control clean-input <?= (!empty($error)) ? 'is-invalid' : '' ?>"
                                 placeholder="Confirm Password"
                                 required

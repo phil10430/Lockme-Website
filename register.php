@@ -8,7 +8,7 @@ require_once __DIR__ . '/includes/helper_functions.php';
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception as PHPMailerException;
 
-$username = $email = $password = $confirm_password = "";
+$username = $email = $password = "";
 $errors = [];
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
@@ -46,15 +46,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 
     // 🔹 Passwort prüfen
-    $password = trim($_POST["password"] ?? '');
-    $confirm_password = trim($_POST["confirm_password"] ?? '');
+    $password = (string) ($_POST["password"] ?? '');
 
     if (empty($password)) {
         $errors['password'] = "Please enter a password.";
-    } elseif (strlen($password) < 6) {
-        $errors['password'] = "Password must be at least 6 characters.";
-    } elseif ($password !== $confirm_password) {
-        $errors['confirm_password'] = "Passwords do not match.";
+    } elseif (!isValidAccountPasswordLength($password)) {
+        $errors['password'] = "Password must be at least " . MIN_ACCOUNT_PASSWORD_LENGTH . " characters.";
     }
 
     // 🔹 Terms prüfen
