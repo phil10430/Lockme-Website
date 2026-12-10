@@ -125,7 +125,9 @@ function is_effectively_locked(?array $status): bool
 function locked_duration(?string $lockedSince): string
 {
     if (!$lockedSince) return '';
-    $diff    = max(0, time() - strtotime($lockedSince));
+    $timestamp = strtotime($lockedSince);
+    if ($timestamp === false) return '';
+    $diff    = max(0, time() - $timestamp);
     $days    = intdiv($diff, 86400);
     $hours   = intdiv($diff % 86400, 3600);
     $minutes = intdiv($diff % 3600, 60);
@@ -215,7 +217,11 @@ function profileLoadBoxData(PDO $pdo, int $userId): array
         $stmt->execute([$sharedId]);
         $current = $stmt->fetch(PDO::FETCH_ASSOC);
         if ($current) {
+            $historyLockedSince = $boxActual[$sharedId]['locked_since'] ?? null;
             $boxActual[$sharedId] = $current + ['effectively_locked' => is_effectively_locked($current)];
+            if ($historyLockedSince !== null) {
+                $boxActual[$sharedId]['locked_since'] = $historyLockedSince;
+            }
         }
     }
 

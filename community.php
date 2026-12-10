@@ -95,6 +95,13 @@ function community_locked_duration(?string $lockedSince): string
     return community_format_duration(max(0, time() - $timestamp));
 }
 
+function community_format_lock_end(?string $date): string
+{
+    if (!$date) return '';
+    $timestamp = strtotime($date);
+    return $timestamp === false ? '' : date('d.m.Y H:i', $timestamp);
+}
+
 function community_relative_time(?string $date): string
 {
     if (!$date) return '';
@@ -310,6 +317,9 @@ foreach ($members as $uid => $m) {
             'locked'           => $locked,
             'known'            => community_box_state($st) !== 'unknown',
             'duration'         => $locked ? community_locked_duration($st['created_at'] ?? null) : '',
+            'locked_until'     => $locked && !empty($st['protection_level_timer'])
+                ? community_format_lock_end($st['open_time'] ?? null)
+                : '',
             'content_image'    => profileBoxImagePath($d['box_content'] ?? null) ?? '',
             'keyholder'        => $kh,
             'keyholder_uid'    => $khUid,
@@ -880,6 +890,10 @@ const COMMUNITY_MEMBERS = <?= json_encode($dialogData, JSON_HEX_TAG | JSON_HEX_A
             hb.addEventListener('click', function () { openHistory(b.id); });
             top.appendChild(hb);
             card.appendChild(top);
+
+            if (b.locked_until) {
+                card.appendChild(el('div', 'md-box-until', 'Locked until ' + b.locked_until));
+            }
 
             if (b.locked && b.content_image) {
                 const content = el('div', 'md-box-content');

@@ -437,6 +437,7 @@
 .md-box-status.is-locked { color: #fca5a5; }
 .md-box-status.is-open { color: #a1a1aa; }
 .md-box-status.is-unknown { color: #fcd34d; }
+.md-box-until { margin-top: 6px; color: #d4d4d8; font-size: 11px; text-align: center; }
 .md-box-content { display:flex; align-items:center; justify-content:center; gap:8px; margin-top:8px; font-size:13px; opacity:.85; }
 .md-box-content-image { width:72px; height:72px; border-radius:10px; object-fit:cover; }
 .md-box-kh { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
