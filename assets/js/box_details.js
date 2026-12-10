@@ -5,6 +5,15 @@ let imageProcessingId = 0;
 
 const MAX_BOX_IMAGE_BYTES = 500 * 1024;
 const MAX_BOX_IMAGE_DIMENSION = 512;
+const SUPPORTED_BOX_IMAGE_TYPES = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/heic',
+  'image/heif',
+  'image/heic-sequence',
+  'image/heif-sequence'
+]);
 
 function loadImage(file) {
   const url = URL.createObjectURL(file);
@@ -33,12 +42,12 @@ async function optimizeBoxImage(file) {
   context.drawImage(image, 0, 0, canvas.width, canvas.height);
 
   try {
-    for (const quality of [0.85, 0.7, 0.55, 0.4]) {
-      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', quality));
-      if (!blob || blob.type !== 'image/webp') {
-        throw new Error('Your browser could not optimize this image.');
+    for (const type of ['image/webp', 'image/jpeg']) {
+      for (const quality of [0.85, 0.7, 0.55, 0.4]) {
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, type, quality));
+        if (!blob || !['image/webp', 'image/jpeg', 'image/png'].includes(blob.type)) continue;
+        if (blob.size <= MAX_BOX_IMAGE_BYTES) return blob;
       }
-      if (blob.size <= MAX_BOX_IMAGE_BYTES) return blob;
     }
   } finally {
     canvas.width = 0;
@@ -121,8 +130,8 @@ document.addEventListener('DOMContentLoaded', () => {
     boxImagePreviewUrl = null;
     restoreOriginalImagePreview(preview, removeInput);
 
-    if (file.type && !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-      error.textContent = 'Only JPG, PNG or WebP images are allowed.';
+    if (file.type && !SUPPORTED_BOX_IMAGE_TYPES.has(file.type)) {
+      error.textContent = 'Choose a JPG, PNG, WebP or HEIC/HEIF image.';
       error.style.display = 'block';
       input.value = '';
       return;
@@ -185,7 +194,10 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     const data = new FormData(form);
-    if (optimizedBoxImage) data.set('box_image', optimizedBoxImage, 'locked-content.webp');
+    if (optimizedBoxImage) {
+      const extension = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png' }[optimizedBoxImage.type];
+      data.set('box_image', optimizedBoxImage, `locked-content.${extension}`);
+    }
     data.set('saveBoxDetails', '1');
     data.set('boxId', currentDetailsBoxId);
     const csrfToken = window.remoteAccessConfig?.csrfToken;

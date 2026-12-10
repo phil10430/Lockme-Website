@@ -900,8 +900,8 @@ usort($registeredBoxes, static function (array $a, array $b) use ($boxActual): i
     <form id="boxDetailsForm" enctype="multipart/form-data">
         <div class="box-image-upload">
             <label for="detailsBoxImage">Upload a picture of what's locked inside</label>
-            <input type="file" id="detailsBoxImage" name="box_image" accept="image/jpeg,image/png,image/webp">
-            <small>JPG, PNG or WebP. Images are resized to max. 512 × 512 px and compressed to 500 KB.</small>
+            <input type="file" id="detailsBoxImage" name="box_image" accept="image/jpeg,image/png,image/webp,image/heic,image/heif">
+            <small>JPG, PNG, WebP or iPhone HEIC/HEIF. Images are resized to max. 512 × 512 px and compressed to 500 KB.</small>
             <img id="detailsBoxImagePreview" class="box-image-preview" alt="Preview of locked contents" hidden>
             <label id="detailsRemoveImageLabel" class="box-image-remove" hidden>
                 <input type="checkbox" id="detailsRemoveImage" name="remove_box_image" value="1">
