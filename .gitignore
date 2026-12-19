@@ -2,3 +2,4 @@
 firmwareupdates/
 *.bin
 *.log
+/.vscode/ftp-sync.json
