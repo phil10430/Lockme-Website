@@ -36,9 +36,15 @@ if (isset($_POST['updateProfileVisibility'])) {
         $pdo->beginTransaction();
         $stmt = $pdo->prepare('SELECT profile_visibility FROM user_details WHERE user_id = ? FOR UPDATE');
         $stmt->execute([$user_id]);
-        if ($stmt->fetchColumn() === false) {
-            $stmt = $pdo->prepare("INSERT INTO user_details (user_id, profile_visibility) VALUES (?, 'private')");
+        $currentVisibility = $stmt->fetchColumn();
+        if ($currentVisibility === false) {
+            $currentVisibility = 'members_only';
+            $stmt = $pdo->prepare("INSERT INTO user_details (user_id, profile_visibility) VALUES (?, 'members_only')");
             $stmt->execute([$user_id]);
+        }
+        if ($visibility === 'private' && $currentVisibility !== 'private') {
+            $pdo->rollBack();
+            profileJson(['success' => false, 'message' => 'Profile visibility cannot be changed after it is set to members only.'], 409);
         }
 
         $stmt = $pdo->prepare('UPDATE user_details SET profile_visibility = ? WHERE user_id = ?');
@@ -151,7 +157,7 @@ if (isset($_POST['saveBoxDetails'])) {
 if (isset($_POST['saveUserDetails'])) {
     $newUsername = trim((string)($_POST['username'] ?? ''));
     $birth       = trim((string)($_POST['birth_date'] ?? ''));
-    $visibility  = (string)($_POST['profile_visibility'] ?? 'private');
+    $visibility  = (string)($_POST['profile_visibility'] ?? 'members_only');
     $socialX     = trim((string)($_POST['social_x'] ?? ''));
     $socialI     = trim((string)($_POST['social_instagram'] ?? ''));
     $socialB     = trim((string)($_POST['social_bluesky'] ?? ''));

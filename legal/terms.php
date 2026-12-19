@@ -49,15 +49,16 @@ $termsDate = defined('LEGAL_TERMS_DATE') ? LEGAL_TERMS_DATE : LEGAL_POLICY_DATE;
             <li>You can delete your account at any time in your profile settings.</li>
         </ul>
 
-        <h2>6. Community and Public Profiles</h2>
+        <h2>6. Community and Members-Only Profiles</h2>
         <p>
-            Profiles are private by default. If you make your profile public, the information described in our
-            <a href="/legal/privacy.php">Privacy Policy</a> becomes visible to anyone. You decide what you publish.
+            New profiles are members-only by default. Existing private profiles may be switched to members-only, after
+            which the visibility setting cannot be changed back. Members-only profile information is visible only to
+            logged-in members, as described in our <a href="/legal/privacy.php">Privacy Policy</a>.
         </p>
         <p>
             You are responsible for the content you post (profile picture, texts, links). You grant us a
             non-exclusive, worldwide, revocable right to store and display this content on the platform for as long as
-            your profile is public. The right ends when you set your profile to private or delete your account.
+            your profile is visible to members. The right ends when you remove the content or delete your account.
         </p>
         <p>You must not post or do any of the following:</p>
         <ul>

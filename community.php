@@ -30,6 +30,7 @@ if (isset($_GET['history_box'])) {
         $visibilityCheck = $pdo->prepare("SELECT 1
                                           FROM user_boxes ub
                                           JOIN user_details ud ON ud.user_id = ub.user_id
+                                          JOIN users u ON u.id = ub.user_id AND u.email_verified = 1
                                           WHERE ub.box_id = ?
                                             AND ud.profile_visibility IN ($visibilityPlaceholders)
                                           LIMIT 1");
@@ -139,7 +140,8 @@ $stmt = $pdo->prepare("
     FROM users u
     JOIN user_details ud ON ud.user_id = u.id
     LEFT JOIN user_boxes ub ON ub.user_id = u.id
-    WHERE ud.profile_visibility IN ($visibilityPlaceholders)
+    WHERE u.email_verified = 1
+      AND ud.profile_visibility IN ($visibilityPlaceholders)
     ORDER BY ub.registered_at DESC, u.username ASC
 ");
 $stmt->execute($visibleProfileVisibilities);
@@ -483,7 +485,7 @@ if (!empty($_SESSION['id'])) {
                         <select id="communitySort" class="community-sort-select">
                             <option value="username">Username</option>
                             <option value="newest">Newly added</option>
-                            <option value="last-locked">Last locked</option>
+                            <option value="last-locked" selected>Last locked</option>
                             <option value="longest-locked">Longest locked</option>
                         </select>
                     </label>
@@ -565,9 +567,7 @@ if (!empty($_SESSION['id'])) {
                                             <circle cx="12" cy="15.5" r="1"></circle>
                                             <path d="M12 16.5v2"></path>
                                         </svg>
-                                        <span class="community-tile-badge-text">
-                                            <?= $lockedBoxCount ?> <?= $lockedBoxCount === 1 ? 'locked box' : 'locked boxes' ?>
-                                        </span>
+
                                     </span>
                                 </span>
                             <?php endif; ?>

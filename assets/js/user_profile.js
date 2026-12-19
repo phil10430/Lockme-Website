@@ -47,9 +47,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!toggle || !hiddenInput) return;
 
         const visibility =
-            window.profileVisibility === 'members_only'
-                ? 'members_only'
-                : 'private';
+            window.profileVisibility === 'private'
+                ? 'private'
+                : 'members_only';
 
         toggle.value = visibility;
         hiddenInput.value = visibility;

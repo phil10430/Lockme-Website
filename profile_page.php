@@ -10,9 +10,9 @@ require_once __DIR__ . '/templates/header.php';
 
 
 $username = $user['username'];
-$profileVisibility = (string) ($user['profile_visibility'] ?? 'private');
+$profileVisibility = (string) ($user['profile_visibility'] ?? 'members_only');
 if (!in_array($profileVisibility, ['private', 'members_only'], true)) {
-    $profileVisibility = 'private';
+    $profileVisibility = 'members_only';
 }
 $profileVisibilityLabels = [
     'private' => 'Private',
@@ -95,13 +95,16 @@ usort($registeredBoxes, static function (array $a, array $b) use ($boxActual): i
         <!-- USER PROFILE -->
         <div class="settings-card profile-summary-card">
             <div class="settings-card-header profile-heading">
-                <label class="profile-visibility-control" for="profileVisibilityToggle">
-                    <span class="profile-visibility-label">Profile visibility</span>
-                    <select id="profileVisibilityToggle" class="profile-visibility-select">
-                        <option value="private" <?= $profileVisibility === 'private' ? 'selected' : '' ?>>Private</option>
-                        <option value="members_only" <?= $profileVisibility === 'members_only' ? 'selected' : '' ?>>Members only</option>
-                    </select>
-                </label>
+                <?php if ($profileVisibility === 'private'): ?>
+                    <label class="profile-visibility-control" for="profileVisibilityToggle">
+                        <span class="profile-visibility-label">Profile visibility</span>
+                        <select id="profileVisibilityToggle" class="profile-visibility-select">
+                            <option value="private" selected>Private</option>
+                            <option value="members_only">Members only</option>
+                        </select>
+                    </label>
+                <?php endif; ?>
+                <?php if ($profileVisibility === 'private'): ?>
                 <span id="profileVisibilityBadge" class="profile-visibility-badge <?= $profileVisibilityBadgeClass ?>" aria-label="Profile visibility: <?= htmlspecialchars($profileVisibilityLabel, ENT_QUOTES, 'UTF-8') ?>">
                     <svg id="profileVisibilityIcon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
@@ -110,6 +113,7 @@ usort($registeredBoxes, static function (array $a, array $b) use ($boxActual): i
                     </svg>
                     <span id="profileVisibilityLabel"><?= htmlspecialchars($profileVisibilityLabel, ENT_QUOTES, 'UTF-8') ?></span>
                 </span>
+                <?php endif; ?>
                 <button type="button" class="btn-modern profile-share-button" id="profileShareButton" onclick="openProfileShareDialog()" title="Share profile" aria-label="Share profile" <?= $profileVisibility === 'private' ? 'hidden' : '' ?>>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="18" cy="5" r="3"></circle>
@@ -119,8 +123,10 @@ usort($registeredBoxes, static function (array $a, array $b) use ($boxActual): i
                         <path d="m8.6 13.5 6.8 4"></path>
                     </svg>
                 </button>
+                <?php if ($profileVisibility === 'private'): ?>
                 <span id="profileVisibilityHelp" class="profile-visibility-help" <?= $profileVisibilityDescription === '' ? 'hidden' : '' ?>><?= htmlspecialchars($profileVisibilityDescription, ENT_QUOTES, 'UTF-8') ?></span>
                 <span id="profileVisibilityMessage" class="profile-visibility-message" role="status" aria-live="polite" hidden></span>
+                <?php endif; ?>
             </div>
           <div class="settings-card-body profile-summary-body">
                 <?= profileRenderChips(profileBuildFacts($user)) ?>
@@ -972,7 +978,7 @@ window.remoteAccessConfig = <?= json_encode([
     };
 
     function normalizeVisibility(visibility) {
-        return Object.prototype.hasOwnProperty.call(visibilityLabels, visibility) ? visibility : 'private';
+        return Object.prototype.hasOwnProperty.call(visibilityLabels, visibility) ? visibility : 'members_only';
     }
 
     function syncDialog() {
@@ -982,6 +988,7 @@ window.remoteAccessConfig = <?= json_encode([
     }
 
     const message = document.getElementById('profileVisibilityMessage');
+    const visibilityControl = document.querySelector('.profile-visibility-control');
     async function saveVisibility(visibility) {
         const previous = normalizeVisibility(window.profileVisibility);
         hidden.value = visibility;
@@ -1049,6 +1056,12 @@ window.remoteAccessConfig = <?= json_encode([
         if (help) {
             help.textContent = visibilityDescriptions[normalized];
             help.hidden = !visibilityDescriptions[normalized];
+        }
+        if (visibilityControl && normalized === 'members_only') visibilityControl.remove();
+        if (normalized === 'members_only') {
+            badge?.remove();
+            help?.remove();
+            message?.remove();
         }
         if (slash) slash.style.display = normalized === 'private' ? '' : 'none';
         if (shareButton) shareButton.hidden = normalized === 'private';

@@ -56,13 +56,12 @@ require_once __DIR__ . '/../templates/header.php';
 
         <h3>b) Profile data (optional)</h3>
         <ul>
-            <li>Profile picture, optional date of birth (your age may be shown if your profile is public), headline, "About me" text</li>
+            <li>Profile picture, optional date of birth (your age may be shown to members), headline, "About me" text</li>
             <li>Country and city, pronouns, languages</li>
             <li>Role (e.g. lockee, keyholder, switch), what you are looking for, relationship status,
                 availability as remote keyholder, experience level, interests</li>
             <li>Links to your social media profiles (X, Instagram, Bluesky)</li>
-            <li>Profile visibility setting (private, members-only or public)</li>
-            <li>Consent records for sensitive profile information and public publication, including their timestamps and consent text version</li>
+            <li>Profile visibility setting (private or members-only)</li>
         </ul>
         <p>All profile fields are voluntary. You decide what you fill in.</p>
 
@@ -124,22 +123,19 @@ require_once __DIR__ . '/../templates/header.php';
 
         <h2>7. Members-Only Profiles and Community</h2>
         <p>
-            Your profile is <strong>private by default</strong>. If you switch it to <strong>members only</strong>,
-            the following information can be seen only by logged-in members:
+            New profiles are <strong>members-only by default</strong>. Existing private profiles can be switched to
+            members-only, after which the setting cannot be changed back. Members-only profiles can be seen only by
+            logged-in members:
         </p>
         <ul>
             <li>Username, profile picture, age (not your date of birth), country and city</li>
             <li>Headline, "About me" text, role, preferences, interests and languages</li>
             <li>Links to your social media profiles</li>
-            <li>Whether your box is currently locked and for how long; box content is shown only while the box is locked,
-                the keyholder of the lock (if that keyholder has a members-only profile, with a link to it),
+            <li>Whether your box is currently locked and for how long; the keyholder of the lock (if that keyholder has
+                a members-only profile, with a link to it),
                 and the history of your locking events</li>
             <li>Whether you are a Pro member</li>
         </ul>
-        <p>
-            You can set your profile back to private at any time in your profile settings.
-        </p>
-
         <h2>8. Remote Access and Other Users</h2>
         <p>
             If you grant another user remote access to your box, that user can see its status and, while your app is

@@ -87,7 +87,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $stmt->execute([$username, $email, $hash, $verificationCodeHash, LEGAL_POLICY_DATE]);
 
             $newUserId = (int) $pdo->lastInsertId();
-            $stmt = $pdo->prepare("INSERT INTO user_details (user_id, profile_visibility) VALUES (?, 'private')");
+            $stmt = $pdo->prepare("INSERT INTO user_details (user_id, profile_visibility) VALUES (?, 'members_only')");
             $stmt->execute([$newUserId]);
             $pdo->commit();
             $accountCreated = true;
