@@ -139,56 +139,10 @@ if (isset($_POST['removeBox'])) {
 }
 
 // =========================================================
-// SAVE BOX PHOTO (owner only; keyholder is set automatically)
+// REMOVED BOX PHOTO UPLOAD
 // =========================================================
 if (isset($_POST['saveBoxDetails'])) {
-    $boxId = trim((string)($_POST['boxId'] ?? ''));
-    if (!hash_equals($remoteAccessCsrf, (string)($_POST['csrf_token'] ?? ''))) {
-        profileJson(['success' => false, 'message' => 'Invalid security token.'], 403);
-    }
-    if (!preg_match('/^\d{6}$/', $boxId))
-        profileJson(['success' => false, 'message' => 'Invalid box details.'], 400);
-    $newImage = null;
-    try {
-        $stmt = $pdo->prepare('SELECT 1 FROM user_boxes WHERE user_id=? AND box_id=?');
-        $stmt->execute([$user_id, $boxId]);
-        if (!$stmt->fetchColumn()) profileJson(['success' => false, 'message' => 'Box not found.'], 403);
-
-        $stmt = $pdo->prepare('SELECT box_content FROM box_details WHERE box_id = ?');
-        $stmt->execute([$boxId]);
-        $oldImage = profileBoxImagePath($stmt->fetchColumn() ?: null);
-        $newImage = profileBoxImageUpload();
-        $removeImage = (string)($_POST['remove_box_image'] ?? '') === '1';
-        $contentImage = $newImage ?? ($removeImage ? null : $oldImage);
-        $oldImageReferencedElsewhere = false;
-        if ($oldImage !== null && $oldImage !== $contentImage) {
-            $stmt = $pdo->prepare('SELECT box_content FROM box_details WHERE box_id <> ? AND box_content IS NOT NULL');
-            $stmt->execute([$boxId]);
-            foreach ($stmt->fetchAll(PDO::FETCH_COLUMN) as $storedImage) {
-                $storedPath = parse_url((string)$storedImage, PHP_URL_PATH);
-                if (is_string($storedPath) && ltrim($storedPath, '/') === $oldImage) {
-                    $oldImageReferencedElsewhere = true;
-                    break;
-                }
-            }
-        }
-
-        $stmt = $pdo->prepare("INSERT INTO box_details (box_id, keyholder, box_content) VALUES (?, '', ?)
-                               ON DUPLICATE KEY UPDATE box_content = VALUES(box_content)");
-        $stmt->execute([$boxId, $contentImage]);
-        if ($oldImage !== null && $oldImage !== $contentImage && !$oldImageReferencedElsewhere) {
-            profileDeleteOwnedBoxImage($oldImage);
-        }
-        profileJson(['success' => true]);
-    } catch (Throwable $e) {
-        if ($newImage !== null) profileDeleteOwnedBoxImage($newImage);
-        $status = $e instanceof InvalidArgumentException ? 400 : 500;
-        if ($status === 500) error_log($e->getMessage());
-        profileJson([
-            'success' => false,
-            'message' => $status === 400 ? $e->getMessage() : 'Could not save box photo.',
-        ], $status);
-    }
+    profileJson(['success' => false, 'message' => 'Locked-content photos are no longer supported.'], 410);
 }
 
 // =========================================================

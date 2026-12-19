@@ -221,18 +221,6 @@ usort($registeredBoxes, static function (array $a, array $b) use ($boxActual): i
                                     <?php endif; ?>
 
 
-                                    <!-- BOX CONTENT PHOTO -->
-
-                                    <?php if ($d && ($boxContentImage = profileBoxImagePath($d['box_content'] ?? null))): ?>
-
-                                        <div class="box-content-tag">
-                                            <img class="box-content-thumbnail" src="/<?= htmlspecialchars($boxContentImage, ENT_QUOTES, 'UTF-8') ?>" alt="Photo of locked contents" loading="lazy">
-
-                                        </div>
-
-                                    <?php endif; ?>
-
-
                                     <!-- =====================================================
                                         LOCK STATUS
                                     ====================================================== -->
@@ -330,30 +318,6 @@ usort($registeredBoxes, static function (array $a, array $b) use ($boxActual): i
                                                 <path d="M16 3v4"></path>
                                                 <path d="M8 3v4"></path>
                                                 <path d="M3 11h18"></path>
-
-                                            </svg>
-
-                                        </button>
-
-
-                                        <!-- Box Details -->
-                                        <button type="button" class="box-icon-btn"
-                                        title="Upload or change the photo of what is locked"
-                                        aria-label="Upload or change the photo of what is locked"
-                                        onclick="openBoxDetailsDialog('<?= htmlspecialchars($bid) ?>')">
-
-                                            <svg
-                                                viewBox="0 0 24 24"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                stroke-width="2"
-                                                stroke-linecap="round"
-                                                stroke-linejoin="round"
-                                                aria-hidden="true">
-
-                                                <rect x="3" y="3" width="18" height="18" rx="2"></rect>
-                                                <circle cx="8.5" cy="8.5" r="1.5"></circle>
-                                                <path d="m21 15-5-5L5 21"></path>
 
                                             </svg>
 
@@ -458,12 +422,6 @@ usort($registeredBoxes, static function (array $a, array $b) use ($boxActual): i
                                             <span class="lockee-name"><?= htmlspecialchars((string)$shared['owner_username'], ENT_QUOTES, 'UTF-8') ?></span>
                                             <span class="relation-text">is locked by</span>
                                             <span class="keyholder-name"><?= htmlspecialchars((string)$sharedDetails['keyholder'], ENT_QUOTES, 'UTF-8') ?></span>
-                                        </div>
-                                    <?php endif; ?>
-
-                                    <?php if ($sharedDetails && ($sharedContentImage = profileBoxImagePath($sharedDetails['box_content'] ?? null))): ?>
-                                        <div class="box-content-tag">
-                                            <img class="box-content-thumbnail" src="/<?= htmlspecialchars($sharedContentImage, ENT_QUOTES, 'UTF-8') ?>" alt="Photo of locked contents" loading="lazy">
                                         </div>
                                     <?php endif; ?>
 
@@ -866,49 +824,6 @@ usort($registeredBoxes, static function (array $a, array $b) use ($boxActual): i
 </dialog>
 
 <!-- =========================
-     BOX DETAILS DIALOG
-========================= -->
-
-<dialog id="boxDetailsDialog" class="modern-dialog">
-
-    <h3>Photo of locked contents – <span id="detailsBoxName"></span></h3>
-
-    <form id="boxDetailsForm" enctype="multipart/form-data">
-        <div class="box-image-upload">
-            <label for="detailsBoxImage">Upload a picture of what's locked inside</label>
-            <input type="file" id="detailsBoxImage" name="box_image" accept="image/jpeg,image/png,image/webp,image/heic,image/heif">
-            <small>JPG, PNG, WebP or iPhone HEIC/HEIF. Images are resized to max. 512 × 512 px and compressed to 500 KB.</small>
-            <img id="detailsBoxImagePreview" class="box-image-preview" alt="Preview of locked contents" hidden>
-            <label id="detailsRemoveImageLabel" class="box-image-remove" hidden>
-                <input type="checkbox" id="detailsRemoveImage" name="remove_box_image" value="1">
-                Remove current picture
-            </label>
-        </div>
-        <div
-            id="detailsError"
-            class="alert alert-danger"
-            style="display:none;"
-        ></div>
-
-        <div class="dialog-actions">
-            <button
-                type="button"
-                class="btn-modern"
-                onclick="document.getElementById('boxDetailsDialog').close()"
-            >
-                Cancel
-            </button>
-
-            <button type="submit" class="btn-modern">
-                Save
-            </button>
-        </div>
-
-    </form>
-
-</dialog>
-
-<!-- =========================
      SHARE DIALOG
 ========================= -->
 
@@ -961,7 +876,6 @@ usort($registeredBoxes, static function (array $a, array $b) use ($boxActual): i
 
 </dialog>
 <script>
-window.boxDetails = <?= json_encode($boxDetails, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?>;
 window.boxHistoryData = <?= json_encode($boxHistory, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?>;
 window.profileVisibility = <?= json_encode($profileVisibility, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?>;
 window.profileShareUrl = <?= json_encode('/community.php?m=' . (int)$user_id, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?>;

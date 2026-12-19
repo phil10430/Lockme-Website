@@ -57,10 +57,6 @@ if (!empty($_SESSION['loggedin']) && $_SESSION['loggedin'] === true && !empty($_
                 JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT
             ) ?>;
 
-            window.boxDetails = <?= json_encode(
-                $boxDetails ?? null,
-                JSON_UNESCAPED_UNICODE | JSON_HEX_TAG
-            ) ?>;
         </script>
 
         <script src="/assets/js/autorefresh_script.js" defer></script>
@@ -73,7 +69,6 @@ if (!empty($_SESSION['loggedin']) && $_SESSION['loggedin'] === true && !empty($_
         <script src="/assets/js/box_share.js" defer></script>
         <script src="/assets/js/box_status.js" defer></script>
         <script src="/assets/js/user_profile.js" defer></script>
-        <script src="/assets/js/box_details.js" defer></script>
         <script src="/assets/js/lockees.js" defer></script>
         <script src="/assets/js/remote_access.js" defer></script>
     </head>

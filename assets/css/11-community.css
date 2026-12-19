@@ -274,21 +274,6 @@
     color: #ef4444;
     filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .55));
 }
-.community-tile-content-image {
-    display: block;
-    width: 50px;
-    height: 50px;
-    flex: 0 0 50px;
-    border-radius: 4px;
-    object-fit: cover;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, .35);
-}
-.community-tile-content-placeholder {
-    background: rgba(255, 255, 255, .12);
-    border: 1px solid rgba(255, 255, 255, .32);
-    backdrop-filter: blur(10px);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 4px 12px rgba(0, 0, 0, .28);
-}
 .community-tile-badge-text {
     min-width: 0;
     overflow-wrap: anywhere;
@@ -428,8 +413,6 @@
 .md-box-status.is-open { color: #a1a1aa; }
 .md-box-status.is-unknown { color: #fcd34d; }
 .md-box-until { margin-top: 6px; color: #d4d4d8; font-size: 11px; text-align: center; }
-.md-box-content { display:flex; align-items:center; justify-content:center; gap:8px; margin-top:8px; font-size:13px; opacity:.85; }
-.md-box-content-image { width:72px; height:72px; border-radius:10px; object-fit:cover; }
 .md-box-kh { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
 
 .md-icon-btn {

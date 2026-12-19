@@ -204,8 +204,7 @@ if (!empty($boxIds)) {
     $stmt = $pdo->prepare("
         SELECT bd.box_id,
                COALESCE(ku.username, bd.keyholder) AS keyholder,
-               bd.keyholder_user_id,
-               bd.box_content
+               bd.keyholder_user_id
         FROM box_details bd
         LEFT JOIN users ku ON ku.id = bd.keyholder_user_id
         WHERE bd.box_id IN ($placeholders)
@@ -318,7 +317,6 @@ foreach ($members as $uid => $m) {
             'locked_until'     => $locked && !empty($st['protection_level_timer'])
                 ? community_format_lock_end($st['open_time'] ?? null)
                 : '',
-            'content_image'    => profileBoxImagePath($d['box_content'] ?? null) ?? '',
             'keyholder'        => $kh,
             'keyholder_uid'    => $khUid,
             'keyholder_avatar' => $khUid ? (string) ($members[$khUid]['avatar_path'] ?? '') : '',
@@ -511,14 +509,6 @@ if (!empty($_SESSION['id'])) {
                                 $filterState = $isLocked ? 'locked' : 'open';
                             }
 
-                            // One badge per currently locked box
-                            $lockedBadges = [];
-                            foreach ($member['boxes'] as $bid) {
-                                if (community_is_effectively_locked($latestStatus[$bid] ?? null)) {
-                                    $lockedBadges[] = profileBoxImagePath($boxDetails[$bid]['box_content'] ?? null) ?? '';
-                                }
-                            }
-
                             $lockeeName = trim((string) ($member['username'] ?? '')) ?: 'Member';
                             $avatarPath = (string) ($member['avatar_path'] ?? '');
                             $headline = trim((string) ($member['headline'] ?? ''));
@@ -566,24 +556,19 @@ if (!empty($_SESSION['id'])) {
                                 </div>
                             <?php endif; ?>
 
-                            <?php if ($lockedBadges): ?>
+                            <?php if ($lockedBoxCount > 0): ?>
                                 <span class="community-tile-badges">
-                                    <?php foreach ($lockedBadges as $content): ?>
-                                        <span class="community-tile-badge" title="Locked contents">
-                                            <svg class="community-tile-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                <rect x="4.5" y="10.5" width="15" height="11" rx="3"></rect>
-                                                <path d="M7.5 10.5V7a4.5 4.5 0 0 1 9 0v3.5"></path>
-                                                <circle cx="12" cy="15.5" r="1"></circle>
-                                                <path d="M12 16.5v2"></path>
-                                            </svg>
-                                            <?php if ($content !== ''): ?>
-                                                <img class="community-tile-content-image" src="/<?= htmlspecialchars($content, ENT_QUOTES, 'UTF-8') ?>" alt="" loading="lazy">
-                                            <?php else: ?>
-                                                <span class="community-tile-content-image community-tile-content-placeholder" aria-hidden="true"></span>
-                                                <span class="visually-hidden">Locked contents</span>
-                                            <?php endif; ?>
+                                    <span class="community-tile-badge" title="Locked boxes">
+                                        <svg class="community-tile-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <rect x="4.5" y="10.5" width="15" height="11" rx="3"></rect>
+                                            <path d="M7.5 10.5V7a4.5 4.5 0 0 1 9 0v3.5"></path>
+                                            <circle cx="12" cy="15.5" r="1"></circle>
+                                            <path d="M12 16.5v2"></path>
+                                        </svg>
+                                        <span class="community-tile-badge-text">
+                                            <?= $lockedBoxCount ?> <?= $lockedBoxCount === 1 ? 'locked box' : 'locked boxes' ?>
                                         </span>
-                                    <?php endforeach; ?>
+                                    </span>
                                 </span>
                             <?php endif; ?>
                             <?php if ($isPro): ?>
@@ -873,16 +858,6 @@ const COMMUNITY_MEMBERS = <?= json_encode($dialogData, JSON_HEX_TAG | JSON_HEX_A
 
             if (b.locked_until) {
                 card.appendChild(el('div', 'md-box-until', 'Locked until ' + b.locked_until));
-            }
-
-            if (b.locked && b.content_image) {
-                const content = el('div', 'md-box-content');
-                const image = el('img', 'md-box-content-image');
-                image.src = '/' + b.content_image;
-                image.alt = 'Photo of locked contents';
-                image.loading = 'lazy';
-                content.appendChild(image);
-                card.appendChild(content);
             }
 
             if (b.locked && b.keyholder) {
