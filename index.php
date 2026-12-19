@@ -83,8 +83,7 @@ require_once __DIR__ . '/templates/header.php';
             <h1>Key holding made easy.</h1>
 
             <p class="hero-text">
-                Password or timer-based locking for modern play.
-                Designed by kinksters, for kinksters.
+                Password or timer-based locking.
             </p>
 
             <?php if ($lockedCount > 0): ?>
@@ -103,14 +102,14 @@ require_once __DIR__ . '/templates/header.php';
             <div class="hero-paths">
                 <section class="hero-path">
                     <h2>I'm a Lockee</h2>
-                    <p>Lock with a password or timer using the LockMeBox app and hardware.</p>
+                    <p>Lock with a password or timer using the LockMeBox.</p>
                     <a class="btn-modern hero-path-cta" href="<?= htmlspecialchars(shopUrl('landing_lockee'), ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener">
                         Explore LockMeBox
                     </a>
                 </section>
                 <section class="hero-path">
                     <h2>I'm a Keyholder</h2>
-                    <p>Create a free account. A Lockee can grant you access; remote controls require their active Pro subscription.</p>
+                    <p>Create a free account to control your Lockee.</p>
                     <a class="btn-modern hero-path-cta" href="register_page.php">Create free account</a>
                 </section>
             </div>

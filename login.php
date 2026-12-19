@@ -42,7 +42,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['submitLogin'])) {
                     $_SESSION["id"] =       $user["id"];
                     $_SESSION["username"] = $user["username"];
 
-                    header("Location: index.php");
+                    unset($_SESSION['login_redirect']);
+                    header("Location: profile_page.php");
                     exit;
                 } else {
                     $login_err = "Invalid password.";

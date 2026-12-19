@@ -12,7 +12,7 @@ $viewerIsMember = !empty($_SESSION['loggedin'])
     && $_SESSION['loggedin'] === true
     && !empty($_SESSION['id']);
 if (!$viewerIsMember) {
-    header('Location: index.php');
+    header('Location: /control_center.php');
     exit;
 }
 $noindex = true;
