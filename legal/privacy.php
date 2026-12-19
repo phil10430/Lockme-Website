@@ -104,7 +104,7 @@ require_once __DIR__ . '/../templates/header.php';
             <li><strong>Processing orders and payments</strong> – Art. 6(1)(b) GDPR; tax retention duties under Art. 6(1)(c) GDPR</li>
             <li><strong>Age verification</strong> – Art. 6(1)(f) GDPR (our interest in keeping the platform adults-only)</li>
             <li><strong>Security, abuse and fraud prevention, server logs</strong> – Art. 6(1)(f) GDPR</li>
-            <li><strong>Optional profile content and community features</strong> – Art. 6(1)(a) and Art. 9(2)(a) GDPR (consent, see sections 6 and 7)</li>
+            <li><strong>Optional profile content and community features</strong> – Art. 6(1)(a) GDPR (see sections 6 and 7)</li>
             <li><strong>Optional cookies or tracking, if used</strong> – Art. 6(1)(a) GDPR</li>
         </ul>
 
@@ -115,43 +115,29 @@ require_once __DIR__ . '/../templates/header.php';
             under Art. 9 GDPR.
         </p>
         <p>
-            We process such data only if you give us your <strong>explicit consent</strong> (Art. 9(2)(a) GDPR),
-            through a separate checkbox when you save profile information or confirm that you want to make your profile public.
-            The time and version of this consent are recorded. Providing profile information is entirely voluntary.
-            Using the device itself does not require you to fill in any profile field.
+            Providing profile information is entirely voluntary. Profiles can be private or visible only to logged-in
+            members; they cannot be made public. Using the device itself does not require you to fill in any profile field.
         </p>
         <p>
-            You can withdraw consent to sensitive profile information at any time with effect for the future by removing
-            that information from your profile or deleting your account. You can withdraw consent to public publication
-            by setting your profile to private; the recorded public-consent timestamp is then cleared. Withdrawal does not
-            affect the lawfulness of processing carried out before the withdrawal.
+            You can remove profile information at any time in your profile settings or delete your account.
         </p>
 
-        <h2>7. Public Profiles and Community</h2>
+        <h2>7. Members-Only Profiles and Community</h2>
         <p>
-            Your profile is <strong>private by default</strong>. If you switch your profile to <strong>public</strong>,
-            the following information can be seen by <strong>anyone</strong> who visits the community page or opens a
-            link to your profile, including people without an account and search engines:
+            Your profile is <strong>private by default</strong>. If you switch it to <strong>members only</strong>,
+            the following information can be seen only by logged-in members:
         </p>
         <ul>
             <li>Username, profile picture, age (not your date of birth), country and city</li>
             <li>Headline, "About me" text, role, preferences, interests and languages</li>
             <li>Links to your social media profiles</li>
             <li>Whether your box is currently locked and for how long; box content is shown only while the box is locked,
-                the keyholder of the lock (if that keyholder has a public profile, with a link to it),
+                the keyholder of the lock (if that keyholder has a members-only profile, with a link to it),
                 and the history of your locking events</li>
             <li>Whether you are a Pro member</li>
         </ul>
         <p>
-            Before making your profile public, you must confirm a separate consent checkbox for publication (Art. 6(1)(a)
-            and Art. 9(2)(a) GDPR). The time of publication consent is recorded. You can set your profile back to private
-            at any time in your profile settings, which clears that timestamp. After that, your data is no
-            longer shown on the community page. Copies that others have already made, and previews cached by
-            third-party services, are outside our control.
-        </p>
-        <p>
-            Please consider carefully what you publish. Do not include contact details, your full name or your
-            address in free-text fields.
+            You can set your profile back to private at any time in your profile settings.
         </p>
 
         <h2>8. Remote Access and Other Users</h2>

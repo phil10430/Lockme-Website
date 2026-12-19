@@ -29,7 +29,7 @@ $termsDate = defined('LEGAL_TERMS_DATE') ? LEGAL_TERMS_DATE : LEGAL_POLICY_DATE;
         <h2>3. Service Description</h2>
         <p>
             We provide a platform that lets users connect to and control compatible devices (e.g. Bluetooth-enabled
-            LockMeBox hardware), share the status of their device, create an optional public profile, and give other
+            LockMeBox hardware), share the status of their device, create an optional members-only profile, and give other
             users remote access to their device. Some features require an account, some require a Pro subscription.
         </p>
 

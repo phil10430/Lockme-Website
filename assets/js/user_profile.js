@@ -47,11 +47,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!toggle || !hiddenInput) return;
 
         const visibility =
-            window.profileVisibility === 'public'
-                ? 'public'
+            window.profileVisibility === 'members_only'
+                ? 'members_only'
                 : 'private';
 
-        toggle.checked = visibility === 'public';
+        toggle.value = visibility;
         hiddenInput.value = visibility;
     }
 
@@ -68,8 +68,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // Beim Umschalten nur den Formularwert ändern
     toggle?.addEventListener('change', () => {
         if (hiddenInput) {
-            hiddenInput.value = toggle.checked
-                ? 'public'
+            hiddenInput.value = toggle.value === 'members_only'
+                ? 'members_only'
                 : 'private';
         }
     });
@@ -209,8 +209,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Sichtbarkeit vor dem Speichern synchronisieren
         if (toggle && hiddenInput) {
-            hiddenInput.value = toggle.checked
-                ? 'public'
+            hiddenInput.value = toggle.value === 'members_only'
+                ? 'members_only'
                 : 'private';
         }
 

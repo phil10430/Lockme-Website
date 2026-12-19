@@ -6,8 +6,7 @@ window.openProfileShareDialog = function () {
     document.getElementById('shareDialogTitle').textContent = 'Share ' + name + '\'s profile';
     document.getElementById('shareLinkInput').value = url;
     document.getElementById('shareCopiedMsg').style.display = 'none';
-    document.getElementById('sharePublicWarning').style.display =
-        window.profileVisibility === 'public' ? 'none' : 'block';
+    document.getElementById('shareMemberWarning').style.display = 'block';
 
     document.getElementById('shareTwitterLink').href =
         'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url);

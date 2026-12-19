@@ -11,12 +11,14 @@ $bodyClass = "community-page";
 $viewerIsMember = !empty($_SESSION['loggedin'])
     && $_SESSION['loggedin'] === true
     && !empty($_SESSION['id']);
-$noindex = $viewerIsMember;
-if ($viewerIsMember) {
-    header('Cache-Control: private, no-store, max-age=0');
-    header('Vary: Cookie');
+if (!$viewerIsMember) {
+    header('Location: index.php');
+    exit;
 }
-$visibleProfileVisibilities = $viewerIsMember ? ['public', 'members_only'] : ['public'];
+$noindex = true;
+header('Cache-Control: private, no-store, max-age=0');
+header('Vary: Cookie');
+$visibleProfileVisibilities = ['members_only'];
 $visibilityPlaceholders = implode(', ', array_fill(0, count($visibleProfileVisibilities), '?'));
 
 // Return history only for a profile visible to the current viewer.
@@ -141,11 +143,11 @@ $stmt = $pdo->prepare("
     ORDER BY ub.registered_at DESC, u.username ASC
 ");
 $stmt->execute($visibleProfileVisibilities);
-$publicRows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+$visibleRows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 // Group by user
 $members = [];
-foreach ($publicRows as $row) {
+foreach ($visibleRows as $row) {
     $uid = (int) $row['user_id'];
     if (!isset($members[$uid])) {
         $members[$uid] = $row;
@@ -763,7 +765,7 @@ const COMMUNITY_MEMBERS = <?= json_encode($dialogData, JSON_HEX_TAG | JSON_HEX_A
         return ph;
     }
 
-    // Avatar (+ name) that opens another member's dialog if that member is public
+    // Avatar (+ name) that opens another visible member's dialog
     function personLink(uid, name, avatarSrc, size) {
         const known = uid && COMMUNITY_MEMBERS[uid] && uid !== current;
         const wrap = el(known ? 'button' : 'span', 'md-person' + (known ? ' is-link' : ''));

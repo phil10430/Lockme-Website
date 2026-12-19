@@ -11,24 +11,20 @@ require_once __DIR__ . '/templates/header.php';
 
 $username = $user['username'];
 $profileVisibility = (string) ($user['profile_visibility'] ?? 'private');
-if (!in_array($profileVisibility, ['private', 'members_only', 'public'], true)) {
+if (!in_array($profileVisibility, ['private', 'members_only'], true)) {
     $profileVisibility = 'private';
 }
 $profileVisibilityLabels = [
     'private' => 'Private',
     'members_only' => 'Members only',
-    'public' => 'Public',
 ];
 $profileVisibilityDescriptions = [
     'private' => 'Only you can see your profile. It does not appear in the community.',
     'members_only' => 'Only logged-in members can see your profile in the community.',
-    'public' => '',
 ];
 $profileVisibilityLabel = $profileVisibilityLabels[$profileVisibility];
 $profileVisibilityDescription = $profileVisibilityDescriptions[$profileVisibility];
 $profileVisibilityBadgeClass = $profileVisibility === 'members_only' ? 'is-members' : 'is-' . $profileVisibility;
-$specialConsentCurrent = !empty($user['consent_special_at'])
-    && (string)($user['consent_version'] ?? '') === LEGAL_POLICY_DATE;
 $stmt = $pdo->prepare('SELECT pro_version FROM users WHERE id=?');
 $stmt->execute([$user_id]);
 $proVersion = (bool)$stmt->fetchColumn();
@@ -104,7 +100,6 @@ usort($registeredBoxes, static function (array $a, array $b) use ($boxActual): i
                     <select id="profileVisibilityToggle" class="profile-visibility-select">
                         <option value="private" <?= $profileVisibility === 'private' ? 'selected' : '' ?>>Private</option>
                         <option value="members_only" <?= $profileVisibility === 'members_only' ? 'selected' : '' ?>>Members only</option>
-                        <option value="public" <?= $profileVisibility === 'public' ? 'selected' : '' ?>>Public</option>
                     </select>
                 </label>
                 <span id="profileVisibilityBadge" class="profile-visibility-badge <?= $profileVisibilityBadgeClass ?>" aria-label="Profile visibility: <?= htmlspecialchars($profileVisibilityLabel, ENT_QUOTES, 'UTF-8') ?>">
@@ -608,34 +603,12 @@ usort($registeredBoxes, static function (array $a, array $b) use ($boxActual): i
             </div>
         </fieldset>
 
-        <div class="consent-notice">
-            <p>Profile fields may contain sensitive information, such as interests or preferences. These fields are optional.</p>
-            <label>
-                <input type="checkbox" name="consent_special" value="1" <?= $specialConsentCurrent ? 'checked' : '' ?>>
-                <span>I explicitly consent to processing the sensitive profile information I choose to provide.</span>
-            </label>
-        </div>
-
         <div id="userDetailsError" class="alert alert-danger" style="display:none"></div>
         <div class="dialog-actions">
             <button type="button" class="btn-modern" onclick="document.getElementById('userDetailsDialog').close()">Cancel</button>
             <button type="submit" class="btn-modern">Save</button>
         </div>
     </form>
-</dialog>
-
-<dialog id="publicConsentDialog" class="modern-dialog" aria-labelledby="publicConsentTitle">
-    <h3 id="publicConsentTitle">Make your profile public?</h3>
-    <p>Your profile and the details you choose to share may be visible to anyone, including people without an account. You can switch to a more private setting at any time.</p>
-    <label class="public-consent-check">
-        <input type="checkbox" id="acceptPublicConsent">
-        <span>I consent to publishing my profile, including sensitive profile details, on the public community.</span>
-    </label>
-    <p id="publicConsentError" class="public-consent-error" role="alert" hidden>Please check the consent box to continue.</p>
-    <div class="dialog-actions">
-        <button type="button" class="btn-modern" id="cancelPublicConsent">Cancel</button>
-        <button type="button" class="btn-modern" id="confirmPublicConsent" disabled>Make Public</button>
-    </div>
 </dialog>
 
 <!-- =========================
@@ -943,8 +916,8 @@ usort($registeredBoxes, static function (array $a, array $b) use ($boxActual): i
 
     <h4 id="shareDialogTitle">Share your profile</h4>
 
-    <div id="sharePublicWarning" class="alert alert-danger" style="display:none;">
-        Your profile is private. Set profile visibility to Public before sharing.
+    <div id="shareMemberWarning" class="alert alert-danger" style="display:none;">
+        Only logged-in members can view your profile.
     </div>
 
 
@@ -1011,13 +984,7 @@ window.remoteAccessConfig = <?= json_encode([
 .profile-pro-badge span { font-size:10px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; white-space:nowrap; }
 .profile-pro-badge.active span { color:#fbbf24; }
 .profile-pro-badge:not(.active) span { color:var(--secondary-color); }
-.consent-notice { margin:18px 0; padding:14px; border:1px solid rgba(255,255,255,.1); border-radius:12px; background:rgba(255,255,255,.035); text-align:left; }
-.consent-notice p { margin:0 0 10px; color:var(--secondary-color); font-size:12px; }
-.consent-notice label, .public-consent-check { display:flex; align-items:flex-start; gap:9px; font-size:13px; line-height:1.5; }
-.consent-notice input, .public-consent-check input { flex:0 0 auto; margin-top:4px; }
-.public-consent-error { color:#f87171; font-size:12px; }
 .profile-visibility-badge { display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:20px; font-size:12px; font-weight:600; white-space:nowrap; }
-.profile-visibility-badge.is-public { color:#4ade80; background:rgba(74,222,128,.12); }
 .profile-visibility-badge.is-members { color:#93c5fd; background:rgba(59,130,246,.14); }
 .profile-visibility-badge.is-private { color:#fbbf24; background:rgba(251,191,36,.12); }
 .profile-visibility-control { display:inline-flex; flex-direction:column; align-items:flex-start; gap:4px; }
@@ -1083,13 +1050,11 @@ window.remoteAccessConfig = <?= json_encode([
 
     const visibilityLabels = {
         private: 'Private',
-        members_only: 'Members only',
-        public: 'Public'
+        members_only: 'Members only'
     };
     const visibilityDescriptions = {
         private: 'Only you can see your profile. It does not appear in the community.',
-        members_only: 'Only logged-in members can see your profile in the community.',
-        public: ''
+        members_only: 'Only logged-in members can see your profile in the community.'
     };
 
     function normalizeVisibility(visibility) {
@@ -1103,12 +1068,7 @@ window.remoteAccessConfig = <?= json_encode([
     }
 
     const message = document.getElementById('profileVisibilityMessage');
-    const publicConsentDialog = document.getElementById('publicConsentDialog');
-    const publicConsentCheckbox = document.getElementById('acceptPublicConsent');
-    const publicConsentConfirm = document.getElementById('confirmPublicConsent');
-    const publicConsentError = document.getElementById('publicConsentError');
-
-    async function saveVisibility(visibility, consentPublic) {
+    async function saveVisibility(visibility) {
         const previous = normalizeVisibility(window.profileVisibility);
         hidden.value = visibility;
         toggle.disabled = true;
@@ -1120,7 +1080,6 @@ window.remoteAccessConfig = <?= json_encode([
             data.set('updateProfileVisibility', '1');
             data.set('profile_visibility', visibility);
             data.set('csrf_token', window.remoteAccessConfig?.csrfToken || '');
-            if (consentPublic) data.set('consent_public', '1');
             if (!window.remoteAccessConfig?.csrfToken) {
                 throw new Error('Could not verify the request. Please reload the page.');
             }
@@ -1154,34 +1113,9 @@ window.remoteAccessConfig = <?= json_encode([
     toggle.addEventListener('change', function () {
         const visibility = normalizeVisibility(toggle.value);
         const currentVisibility = normalizeVisibility(window.profileVisibility);
-        if (visibility === 'public' && currentVisibility !== 'public') {
-            toggle.value = currentVisibility;
-            hidden.value = currentVisibility;
-            publicConsentCheckbox.checked = false;
-            publicConsentConfirm.disabled = true;
-            publicConsentError.hidden = true;
-            publicConsentDialog.showModal();
-            return;
-        }
-        if (visibility !== currentVisibility) saveVisibility(visibility, false);
+        if (visibility !== currentVisibility) saveVisibility(visibility);
     });
 
-    publicConsentCheckbox.addEventListener('change', function () {
-        publicConsentConfirm.disabled = !publicConsentCheckbox.checked;
-        publicConsentError.hidden = true;
-    });
-    document.getElementById('cancelPublicConsent').addEventListener('click', function () {
-        publicConsentDialog.close();
-    });
-    publicConsentDialog.addEventListener('close', syncDialog);
-    publicConsentConfirm.addEventListener('click', async function () {
-        if (!publicConsentCheckbox.checked) {
-            publicConsentError.hidden = false;
-            return;
-        }
-        publicConsentDialog.close();
-        await saveVisibility('public', true);
-    });
     dialog.addEventListener('close', syncDialog);
     // showModal() triggers no native open event; watch the open attribute.
     new MutationObserver(function () {
@@ -1193,7 +1127,7 @@ window.remoteAccessConfig = <?= json_encode([
         const badgeClass = normalized === 'members_only' ? 'is-members' : 'is-' + normalized;
         window.profileVisibility = normalized;
         if (badge) {
-            badge.classList.remove('is-public', 'is-members', 'is-private');
+            badge.classList.remove('is-members', 'is-private');
             badge.classList.add(badgeClass);
             badge.setAttribute('aria-label', 'Profile visibility: ' + visibilityLabels[normalized]);
         }

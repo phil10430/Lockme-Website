@@ -28,11 +28,8 @@ if (isset($_POST['updateProfileVisibility'])) {
     }
 
     $visibility = (string)($_POST['profile_visibility'] ?? '');
-    if (!in_array($visibility, ['private', 'members_only', 'public'], true)) {
+    if (!in_array($visibility, ['private', 'members_only'], true)) {
         profileJson(['success' => false, 'message' => 'Invalid profile visibility.'], 400);
-    }
-    if ($visibility === 'public' && (string)($_POST['consent_public'] ?? '') !== '1') {
-        profileJson(['success' => false, 'message' => 'Please confirm that you consent to making your profile public.'], 400);
     }
 
     try {
@@ -44,20 +41,8 @@ if (isset($_POST['updateProfileVisibility'])) {
             $stmt->execute([$user_id]);
         }
 
-        if ($visibility === 'public') {
-            $stmt = $pdo->prepare("UPDATE user_details
-                                   SET profile_visibility = 'public',
-                                       consent_public_at = NOW(),
-                                       consent_special_at = NOW(),
-                                       consent_version = ?
-                                   WHERE user_id = ?");
-            $stmt->execute([LEGAL_POLICY_DATE, $user_id]);
-        } else {
-            $stmt = $pdo->prepare("UPDATE user_details
-                                   SET profile_visibility = ?, consent_public_at = NULL
-                                   WHERE user_id = ?");
-            $stmt->execute([$visibility, $user_id]);
-        }
+        $stmt = $pdo->prepare('UPDATE user_details SET profile_visibility = ? WHERE user_id = ?');
+        $stmt->execute([$visibility, $user_id]);
         $pdo->commit();
         profileJson(['success' => true, 'profile_visibility' => $visibility]);
     } catch (Throwable $e) {
@@ -219,7 +204,7 @@ if (isset($_POST['saveUserDetails'])) {
 
     if (!preg_match('/^[a-zA-Z0-9_]{3,50}$/D', $newUsername))
         profileJson(['success' => false, 'message' => 'Username must contain 3–50 letters, numbers or underscores.'], 400);
-    if (!in_array($visibility, ['private', 'members_only', 'public'], true))
+    if (!in_array($visibility, ['private', 'members_only'], true))
         profileJson(['success' => false, 'message' => 'Invalid profile values.'], 400);
     if ($birth !== '') {
         $date = DateTimeImmutable::createFromFormat('!Y-m-d', $birth);
@@ -235,11 +220,6 @@ if (isset($_POST['saveUserDetails'])) {
     $fieldError = null;
     $fields = profileCollectFields($_POST['profile'] ?? [], $fieldError);
     if ($fieldError !== null) profileJson(['success' => false, 'message' => $fieldError], 400);
-    $consentSpecial = (string)($_POST['consent_special'] ?? '') === '1';
-    $hasProfileFields = count(array_filter($fields, static fn($value): bool => $value !== null && $value !== '')) > 0;
-    if ($hasProfileFields && !$consentSpecial) {
-        profileJson(['success' => false, 'message' => 'Please consent to processing the profile information you choose to provide.'], 400);
-    }
 
     $newAvatar = null;
     try {
@@ -287,28 +267,6 @@ if (isset($_POST['saveUserDetails'])) {
         $stmt = $pdo->prepare("INSERT INTO user_details ($insert) VALUES ($holders) ON DUPLICATE KEY UPDATE $updates");
         $stmt->execute(array_merge([$user_id], array_values($cols)));
 
-        if ($consentSpecial) {
-            $stmt = $pdo->prepare('UPDATE user_details
-                                   SET consent_special_at = CASE
-                                           WHEN consent_special_at IS NULL
-                                             OR consent_version IS NULL
-                                             OR consent_version <> ? THEN NOW()
-                                           ELSE consent_special_at
-                                       END,
-                                       consent_version = ?
-                                   WHERE user_id = ?');
-            $stmt->execute([LEGAL_POLICY_DATE, LEGAL_POLICY_DATE, $user_id]);
-        } else {
-            $stmt = $pdo->prepare('UPDATE user_details
-                                   SET consent_special_at = NULL,
-                                       consent_version = CASE
-                                           WHEN consent_public_at IS NULL THEN NULL
-                                           ELSE consent_version
-                                       END
-                                   WHERE user_id = ?');
-            $stmt->execute([$user_id]);
-        }
-
         $pdo->commit();
         $_SESSION['username'] = $newUsername;
         if ($newAvatar) profileDeleteOwnedAvatar($oldAvatar);
@@ -329,8 +287,7 @@ if (isset($_POST['saveUserDetails'])) {
 $stmt = $pdo->prepare(
     'SELECT u.username, u.email, u.created_at,
             d.avatar_path, d.social_x, d.social_instagram, d.social_bluesky, d.birth_date, d.profile_visibility,
-            d.consent_special_at, d.consent_version, '
-    . profileFieldColumnsSql('d') . '
+            ' . profileFieldColumnsSql('d') . '
      FROM users u LEFT JOIN user_details d ON d.user_id = u.id WHERE u.id = ?'
 );
 $stmt->execute([$user_id]);
